@@ -1,14 +1,611 @@
-\section{Tuần 9: Theo dõi Đối tượng \& Phân tích Video (Visual Tracking)}
+\section{Tuần 9: Seminar Chương 1--2 -- Nhận xét các nhóm; Quy trình hiển thị đa nền tảng và Biểu diễn khối đặc}
 \label{sec:week9}
 
-\subsection{Tổng quan nội dung Tuần 9}
-Phần này dành cho bài toán phân tích chuỗi khung hình video và theo dõi đối tượng.
+Buổi học tuần 9 gồm hai phần tách biệt. \textbf{Phần A} nhận xét các nhóm đã trình bày seminar Chương~1 (Giới thiệu) và Chương~2 (Các công trình liên quan), tính đến nhóm 2.2. \textbf{Phần B} trả lời các câu hỏi thầy đặt ra trong buổi seminar.
+
+% =====================================================================
+\subsection{Phần A -- Khung nhận xét chung}
+\label{subsec:w9_frame}
+
+Để các nhận xét so sánh được với nhau, mọi nhóm được xét theo cùng sáu tiêu chí dưới đây. Sáu tiêu chí bám theo cấu trúc yêu cầu của Chương~1--2 và theo các thiếu sót lặp lại ở nhiều nhóm.
+
+\begin{enumerate}[label=\textbf{TC\arabic*.}, leftmargin=1.4cm]
+    \item \textbf{Bối cảnh, phạm vi và đối tượng phục vụ.} Bối cảnh có cô đọng, có chỉ ra một ví dụ tiêu biểu cho vấn đề không; miền ứng dụng có được chia thành các nhóm (category) rõ ràng; ứng dụng phục vụ ai, ở phân khúc nào.
+    \item \textbf{Phát biểu bài toán.} Input/Output có cấu trúc dữ liệu cụ thể; ai cung cấp input (dựng sẵn hay người dùng nhập); thế nào là một output tốt (hàm mục tiêu, hàm chi phí hoặc độ đo).
+    \item \textbf{Framework và vị trí trong pipeline đồ họa.} Các công đoạn và ẩn số của từng công đoạn; mỗi công đoạn nằm ở đâu trong quy trình hiển thị của nền tảng được chọn (Phần B, mục~\ref{subsec:w9_pipeline}); thư viện đã cung cấp sẵn những gì.
+    \item \textbf{Khảo sát công trình liên quan.} Tiến trình phát triển (giai đoạn sau khắc phục gì của giai đoạn trước, hướng này còn phát triển không); bảng so sánh có tiêu chí thống nhất; khuyết điểm còn tồn đọng dẫn tới lựa chọn phương pháp tái lập.
+    \item \textbf{Căn cứ và tính khả thi.} Mọi nhận định định lượng (nhanh, chậm, tốn kém) có số liệu hoặc mốc so sánh; phân định phần thư viện có sẵn và phần nhóm tự cài đặt; ứng dụng có hướng phát triển tiếp sau khi hoàn thành không.
+    \item \textbf{Trình bày và minh họa.} Mỗi khái niệm có hình minh họa; mạch logic giữa các phần liền lạc.
+\end{enumerate}
+
+\textbf{Tình trạng tệp slide.} Thư mục slide seminar Chương~1--2 có tệp của các nhóm 1.1, 1.2, 2.1, 2.2, 2.3, 2.4, 3.1 và một tệp không ghi mã nhóm (\texttt{ĐHMT.pdf}, đề tài ``Xây ứng dụng tạo hoạt cảnh 2D''). Tệp này là slide của nhóm 1.4. Nhóm 1.3 không có tệp slide. Các nhóm 2.3, 2.4, 3.1 đã nộp slide nhưng chưa trình bày, nên chưa nhận xét ở tuần này.
+
+% ---------------------------------------------------------------------
+\subsection{Nhận xét nhóm 1.1 (GeminiGPT) -- Ứng dụng 2D dựa vào SharpGL hỗ trợ thiết kế nội thất}
+\label{subsec:w9_g11}
+
+\textbf{Điểm đạt.} Phân loại rõ ba hướng tiếp cận (thủ tục, dựa trên dữ liệu, dựa trên tối ưu hóa); phát biểu bài toán tối ưu bằng hàm chi phí $f_c(\mathcal{I}) = \sum_i w_i g_i(\mathcal{I})$; minh họa trực quan bảy tiêu chí công năng và thẩm mỹ; bảng so sánh tốc độ có ghi rõ trang và bảng của bài báo gốc.
 
 \begin{itemize}
-    \item Single Object Tracking (SOT): Kalman Filter, Mean-Shift, Correlation Filters (KCF), SiamRPN.
-    \item Multiple Object Tracking (MOT): Tracking-by-Detection, DeepSORT, ByteTrack.
-    \item Nhận dạng hành động (Action Recognition) từ video: 3D CNNs, Two-Stream Networks.
+    \item \textbf{TC1 -- Phạm vi.} Cần chia category theo loại phòng (phòng ngủ, phòng khách, bếp, văn phòng) và nhắm tới từng loại, vì mỗi loại phòng có tập đồ và tiêu chí khác nhau. Căn cứ cho cách chia này đã có sẵn: bài báo nhóm chọn thử nghiệm đúng trên bốn loại phòng (bảng tốc độ ở slide~22), nên có thể lấy chính bốn loại này làm category.
+    \item \textbf{TC2 -- Phát biểu bài toán.} Chưa rõ kết quả cuối cùng trông như thế nào; cần liên hệ với hàm mất mát. Input nên là \emph{câu mô tả có cấu trúc} gồm đối tượng, kích thước, vị trí, quan hệ, ví dụ ``giường đôi $1{,}6 \times 2{,}0$\,m, đầu giường sát tường, cách cửa ít nhất $0{,}9$\,m''. Hàm chi phí $f_c$ ở đây đóng vai trò hàm mất mát: một bố cục tốt là bố cục có $f_c$ nhỏ, vì vậy cần nêu từng số hạng $g_i$ đo đại lượng gì và đơn vị gì, và tách ràng buộc cứng (không chồng lấn, không chắn cửa) khỏi tiêu chí mềm (cân bằng thị giác).
+    \item \textbf{TC3 -- Framework.} Ứng dụng cần tự cải thiện theo thời gian: càng được dùng thì dữ liệu càng nhiều và kết quả càng tốt, thay vì hôm nay dùng cũng như hôm qua. Cần chỉ ra công đoạn nào trong việc sắp xếp nội thất làm người dùng quá tải (người phải thử nhiều phương án trong đầu, máy thì sinh và chấm điểm hàng trăm phương án rất nhanh). Một cách đơn giản để ứng dụng ``học'' là lưu các bố cục người dùng giữ lại hoặc chỉnh sửa, rồi cập nhật trọng số $w_i$: tiêu chí nào người dùng thường sửa thì tăng trọng số. Framework cũng cần chỉ ra vị trí trong pipeline 2D của SharpGL: tọa độ mặt bằng (thế giới) $\to$ cửa sổ--khung nhìn (zoom, pan ở tuần~6) $\to$ raster hóa.
+    \item \textbf{TC4 -- Khảo sát.} Tiến trình phát triển còn thiếu: hướng này sau 2018 còn phát triển không, đã hoàn chỉnh tới đâu, còn nhu cầu gì. Cần lập bảng kèm tiêu chí để lựa chọn phương pháp tái lập. Cần tham khảo tài liệu của ngành nội thất về tiêu chí bố trí để thiết kế thuật toán; chỉ khi lồng vào ứng dụng thực tế mới thấy điểm mấu chốt, giống như biết vẽ đường thẳng và đường tròn nhưng không biết quan hệ giữa chúng. Sau 2018 có thể khảo sát thêm hướng học sâu sinh bố cục (ví dụ ATISS, 2021) và hướng dùng mô hình ngôn ngữ lớn sinh bố cục từ câu mô tả (ví dụ LayoutGPT, 2023); hướng thứ hai khớp với gợi ý ``câu mô tả có cấu trúc'' ở TC2. Bảng chọn phương pháp có thể gồm các cột: thời gian sinh một bố cục, mức tự động, có cần dữ liệu mẫu không, mức dễ thêm tiêu chí, khả năng tích lũy dữ liệu người dùng, mức phù hợp với ứng dụng 2D.
+    \item \textbf{TC5 -- Căn cứ.} Khi nói một phương pháp ``lâu'' phải có mốc so sánh: thuật toán di truyền mất khoảng một phút chưa phải là lâu nếu so với kiến trúc sư, người cần rất nhiều thời gian để phác một phương án. Bảng~2 ở slide~24 gộp số liệu đo trên ba cấu hình phần cứng khác nhau (GTX 480, GTX 980, GT 750M); chỉ Bảng~1 so cùng phần cứng nên chỉ Bảng~1 dùng để kết luận ``nhanh hơn 44 lần''.
+    \item \textbf{TC6 -- Trình bày.} Minh họa tốt. Slide~19 chèn nguyên hình của bài báo gốc; nên vẽ lại sơ đồ bằng tiếng Việt cho thống nhất với các slide khác.
 \end{itemize}
 
-\subsection{Câu hỏi \& Bài tập}
-\textit{(Nội dung câu hỏi và bài giải chi tiết sẽ được cập nhật tại đây)}
+% ---------------------------------------------------------------------
+\subsection{Nhận xét nhóm 1.2 (EduViz2D) -- Ứng dụng đồ họa 2D (HTML5/WebGL) hỗ trợ dạy Tin học và Vật lý}
+\label{subsec:w9_g12}
+
+\textbf{Điểm đạt.} Framework năm công đoạn C1--C5 được dùng nhất quán làm các cột của mọi bảng so sánh; bảng Input/Output theo tính năng có cột tiêu chí đạt; tiến trình phát triển chia năm giai đoạn; mỗi khuyết điểm còn tồn đọng được gắn với một công đoạn.
+
+\begin{itemize}
+    \item \textbf{TC1 -- Phạm vi.} Bối cảnh trình bày nhiều nhưng cần cô đọng, lấy một ví dụ tiêu biểu: sách Tin học và Vật lý trước đây chỉ có hình tĩnh và chữ, cần làm cho chúng chuyển động. Phạm vi giáo dục phải rõ hơn: môn học nào, lớp nào, lĩnh vực nào (điện, cơ, điện tử, thuật toán,\ldots); không có đối tượng cụ thể thì ứng dụng không có cơ sở. Có thể chốt một danh mục thí nghiệm cụ thể, ví dụ Vật lý lớp~10 (ném xiên, dao động) và Tin học lớp~11 (sắp xếp, tìm đường), rồi chỉ phát triển tính năng phục vụ danh mục đó.
+    \item \textbf{TC2 -- Phát biểu bài toán.} Input chưa rõ là dữ liệu chuẩn bị sẵn hay người dùng tự nhập tham số. Bảng~1.1 thực ra có cả hai loại nhưng để lẫn vào nhau; nên tách thành dữ liệu do giáo viên soạn (bài thí nghiệm, cảnh ban đầu) và tham số người học điều chỉnh (kèm khoảng giá trị hợp lệ, ví dụ $\theta \in [0^\circ, 90^\circ]$).
+    \item \textbf{TC3 -- Framework.} Phần~1 và phần~2 không ăn khớp: đang nói về mô phỏng trong giáo dục thì chuyển sang kỹ thuật rendering. Chưa thấy quy trình của nhóm nằm ở đâu trong quy trình hiển thị của GL; cần biết thư viện đang có những hàm gì thì mới biết phần mình tạo mới. Công đoạn C4 ``Render'' đang gộp cả pipeline; nên tách theo pipeline WebGL (bộ đệm đỉnh $\to$ vertex shader $\to$ raster hóa $\to$ fragment shader $\to$ framebuffer $\to$ trình duyệt ghép vào trang) và chỉ rõ Loop--Blinn nằm ở fragment shader.
+    \item \textbf{TC4 -- Khảo sát.} Phần đồ họa trên web đang trình bày lan man. Trong các bảng so sánh, chỉ B1--B2 là ứng dụng giáo dục; A1--A2 và C1--C3 là kỹ thuật render tổng quát. Nên lấy ứng dụng giáo dục làm trục chính, và chỉ giữ kỹ thuật render phục vụ trực tiếp đề tài (Loop--Blinn cho quỹ đạo).
+    \item \textbf{TC5 -- Căn cứ.} Nhiều ô hiệu suất ghi ``Chưa có'' hoặc ``Không công bố''; nhóm định tự đo nên cần nêu trước kịch bản đo (số đối tượng, cấu hình máy, trình duyệt). Nhận định ``WebGL~2 là nền ổn định nhất hiện nay'' cần nguồn (ví dụ thống kê hỗ trợ trình duyệt).
+    \item \textbf{TC6 -- Trình bày.} Cả 26 slide không có hình chụp ứng dụng nào, dù đề tài là trực quan hóa; nên thêm ảnh chụp PhET, VisuAlgo khi so sánh. Dải chữ trang trí ở slide~1--3 (tên thuật ngữ mạng, phần cứng) không liên quan tới đề tài.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\subsection{Nhận xét nhóm 1.4 -- Xây dựng ứng dụng tạo hoạt cảnh 2D}
+\label{subsec:w9_g14}
+
+\textbf{Điểm đạt.} Input/Output nêu cụ thể (đối tượng 2D, thuộc tính hình học, keyframe; hoạt ảnh 24--60 FPS, timeline, xuất PNG); cơ sở lý thuyết có công thức ma trận thuần nhất $M = T R S$ và nội suy với hàm easing.
+
+\begin{itemize}
+    \item \textbf{TC1 -- Phạm vi.} Chưa rõ category của hoạt ảnh là gì và chưa cô đọng được miền ứng dụng của animation để làm. Có thể chia hoạt ảnh 2D thành: hoạt ảnh keyframe theo biến đổi hình học (tweening), hoạt ảnh tách mảnh có khung xương (cut-out), hoạt ảnh vẽ tay từng khung và nội suy nét (inbetweening), mô phỏng quỹ đạo vật lý. Ứng dụng của nhóm thuộc loại thứ nhất, phục vụ bài giảng; cần nói rõ như vậy ngay từ bối cảnh.
+    \item \textbf{TC2 -- Phát biểu bài toán.} Chưa có tiêu chí đo ``mượt'' (ví dụ thời gian mỗi khung $\le 16{,}7$\,ms) và chưa nói ai tạo keyframe (giáo viên tự đặt hay có mẫu sẵn).
+    \item \textbf{TC3 -- Framework.} Chưa ghi ra được pipeline của quá trình hiển thị đồ họa. Framework năm khối chỉ có một khối ``Kết xuất'' và ba dòng về SFML ở slide cuối; cần nêu đường đi của một đối tượng: thuộc tính tại thời điểm $t$ $\to$ ma trận \texttt{sf::Transform} ($3\times 3$) $\to$ mảng đỉnh $\to$ vertex shader $\to$ raster hóa $\to$ hiển thị, và nêu ẩn số của từng khối.
+    \item \textbf{TC4 -- Khảo sát.} Ba bài báo (2022--2024) đều là học sâu nội suy nét vẽ anime trên ảnh raster hoặc đồ thị vector, trong khi ứng dụng là nội suy affine với easing; khảo sát và ứng dụng không cùng hướng. Chưa có bảng so sánh. Ở bài 2024, phần ``Đóng góp'' và ``Hướng phát triển'' trùng nguyên văn với bài 2023 (cùng nhắc AnimeInbet và MixamoLine240), có lẽ do chép nhầm slide. Nên bổ sung các công cụ hoạt ảnh 2D tiêu biểu (ví dụ Synfig, OpenToonz) làm đối tượng so sánh.
+    \item \textbf{TC5 -- Căn cứ.} Các nhận định ``phần mềm chuyên dụng nặng, chi phí cao'', ``giáo viên mất nhiều tuần làm quen'' cần số liệu hoặc nguồn.
+    \item \textbf{TC6 -- Trình bày.} Tệp nộp không ghi mã nhóm; có lỗi chính tả ở sơ đồ tiến trình (``kết ợp'', ``TSP'' thay cho TPS).
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\subsection{Nhận xét nhóm 2.1 (Wawa) -- Ứng dụng 3D dựa vào OpenGL/SharpGL hỗ trợ tạo mặt 3D}
+\label{subsec:w9_g21}
+
+\textbf{Điểm đạt.} Framework bốn công đoạn (khởi tạo, dựng mặt, hiển thị tĩnh, tương tác động) có nêu ẩn số cho từng công đoạn; tiến trình phát triển chia ba giai đoạn hợp lý (mặt dựng từ đường biên/đường sinh $\to$ mặt tự do Bézier, B-spline, NURBS $\to$ thao tác trên mặt).
+
+\begin{itemize}
+    \item \textbf{TC1 -- Phạm vi.} Chưa xác định ứng dụng vẽ mặt 3D nhắm vào phân khúc nào. Slide nêu hai phân khúc cùng lúc (tạo vật phẩm game và phục vụ học tập); nên chọn một, vì yêu cầu của hai phân khúc khác nhau (xuất mô hình sang engine game, hay hiển thị trực quan ảnh hưởng của tham số).
+    \item \textbf{TC2 -- Phát biểu bài toán.} Input/Output ở slide~6--7 còn chung chung (``tài liệu'', ``các phương pháp dựng mặt''). Mỗi loại mặt cần dữ liệu vào khác nhau, có thể nêu như Bảng~\ref{tab:w9_surfaces}.
+    \item \textbf{TC3 -- Framework.} Cần khảo sát thư viện có sẵn đã vẽ được những mặt 3D nào; phần đáng làm là cài đặt cái thư viện còn thiếu. Ví dụ, OpenGL cổ điển đã có evaluator (\texttt{glMap2f}, \texttt{glEvalMesh2}) cho mặt Bézier và GLU có \texttt{gluNurbsSurface} cho NURBS, nhưng không có sẵn bốn lệnh dựng mặt kiểu AutoCAD (RULESURF, TABSURF, REVSURF, EDGESURF). Vì vậy phần nhóm tự cài đặt nên tập trung vào bốn mặt này và vào thao tác sửa đổi cục bộ.
+    \item \textbf{TC4 -- Khảo sát.} Chưa phân biệt được các loại mặt khác nhau ở điểm nào: mặt này hơn mặt kia ở đâu, vẽ được gì (sửa đổi cục bộ), còn hạn chế gì, mặt khác khắc phục ra sao. Bảng~\ref{tab:w9_surfaces} gợi ý cách so sánh theo một tiêu chí thống nhất. Khảo sát mới có hai bài (2022, 2025), mỗi bài chỉ về một họ mặt; cần thêm các công trình về chính bốn mặt dựng từ đường (ví dụ mặt Coons gốc).
+    \item \textbf{TC5 -- Căn cứ.} Chưa có số liệu nào về độ phân giải lưới và tốc độ khung hình, trong khi ẩn số công đoạn~2 và~4 đều hỏi về ``không gây nghẽn'' và ``giữ tốc độ khung hình ổn định''.
+    \item \textbf{TC6 -- Trình bày.} Thiếu hình minh họa trực quan. Cả 30 slide chỉ có hai hình (công thức mặt Coons); các slide~20--23 về bốn thuật toán của Beer chỉ có tiêu đề, không có hình hay công thức.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Gợi ý bảng so sánh sáu loại mặt cho nhóm 2.1 (dữ liệu vào và khả năng kiểm soát)}
+\label{tab:w9_surfaces}
+\small
+\begin{tabularx}{\textwidth}{|p{2.1cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Loại mặt} & \textbf{Dữ liệu vào} & \textbf{Vẽ được / ưu điểm} & \textbf{Hạn chế} \\
+\hline
+RULESURF (mặt kẻ) & Hai đường cong; số đoạn chia & Mặt nối hai đường bằng các đoạn thẳng & Chỉ cong theo một hướng; không chỉnh được phần giữa \\
+\hline
+TABSURF & Một đường sinh; một vector hướng & Mặt trụ tổng quát (đùn đường cong theo một hướng) & Tiết diện không đổi dọc phương đùn \\
+\hline
+REVSURF & Đường sinh; trục quay; góc bắt đầu, góc quét & Vật tròn xoay (bình, ly, bánh xe) & Chỉ cho vật đối xứng trục \\
+\hline
+EDGESURF (Coons) & Bốn đường biên nối kín & Mặt đi qua đúng bốn biên & Phần trong do biên quyết định, không chỉnh cục bộ \\
+\hline
+Bézier & Lưới $(m+1)\times(n+1)$ điểm điều khiển & Mặt tự do, chỉnh trực tiếp bằng điểm điều khiển & Mỗi điểm ảnh hưởng toàn mặt; không biểu diễn chính xác mặt cầu \\
+\hline
+NURBS & Điểm điều khiển, trọng số, bậc, vector nút & Chỉnh cục bộ; biểu diễn chính xác conic, mặt cầu & Nhiều tham số, khó dùng với người mới \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------
+\subsection{Nhận xét nhóm 2.2 (HappyKnowledge) -- Ứng dụng tạo đối tượng 3D dựa trên mô hình khối đặc}
+\label{subsec:w9_g22}
+
+\textbf{Điểm đạt.} Đây là nhóm đáp ứng khung chung đầy đủ nhất: bối cảnh so sánh ba cách biểu diễn khối đặc; Input/Output có cấu trúc dữ liệu (cây CSG, ma trận $4\times 4$, ảnh, thể tích); framework sáu công đoạn với ẩn số rõ; tiến trình năm mốc (1982--2018) đại diện năm cách tiếp cận; bảng so sánh theo ba tiêu chí; khuyết điểm còn tồn đọng dẫn tới lựa chọn tái lập Roth (1982); hình minh họa cho hầu hết khái niệm.
+
+\begin{itemize}
+    \item \textbf{TC1 -- Phạm vi.} Chưa nói người dùng là ai (sinh viên cơ khí, người học đồ họa hay người thiết kế chi tiết in 3D), trong khi lợi ích ``tính được thể tích, khối lượng'' chỉ có ý nghĩa với một số đối tượng.
+    \item \textbf{TC2 -- Phát biểu bài toán.} Đạt; nhóm còn nêu rõ đây là phương pháp hình học nên không có hàm mất mát.
+    \item \textbf{TC3 -- Framework.} Cần làm rõ cấu trúc dữ liệu cây làm sao biểu diễn được tính chất \emph{solid}, cũng như biểu diễn solid thế nào và các toán tử hội, giao trên solid ra sao. Hai ý này được trả lời ở Phần B (mục~\ref{subsec:w9_solid} và~\ref{subsec:w9_boolean}). Luồng xử lý dự kiến tính ảnh bằng ray casting trên CPU rồi đưa lên màn hình bằng \texttt{glDrawPixels}, tức là gần như bỏ qua pipeline GPU; nên nói rõ lựa chọn này và nêu hướng chuyển ray casting vào fragment shader.
+    \item \textbf{TC4 -- Khảo sát.} Bảng so sánh chưa có cột hiệu suất (số liệu tốc độ của từng bài), dù Blister và Mesh Arrangements đều có công bố. Con số ``10.000 lưới thực tế'' ở slide~5 cần ghi nguồn.
+    \item \textbf{TC5 -- Căn cứ.} Nhóm đã tự chỉ ra nhược điểm chi phí tỉ lệ với số tia $\times$ số khối của Roth; nên nói trước cách giảm (khối bao, chỉ bắn tia trong vùng chiếu của khối bao) để chứng minh tính khả thi.
+    \item \textbf{TC6 -- Trình bày.} Tốt.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\subsection{Tổng hợp nhận xét theo khung chung}
+\label{subsec:w9_summary}
+
+Bảng~\ref{tab:w9_summary} tóm tắt mức đáp ứng của từng nhóm theo sáu tiêu chí (đánh giá của nhóm em dựa trên phần trình bày và nội dung slide).
+
+\begin{table}[H]
+\centering
+\caption{Mức đáp ứng sáu tiêu chí. \checkmark: đạt; $\triangle$: có nhưng cần bổ sung; $\times$: thiếu}
+\label{tab:w9_summary}
+\begin{tabular}{|l|c|c|c|c|c|c|}
+\hline
+\textbf{Nhóm} & \textbf{TC1} & \textbf{TC2} & \textbf{TC3} & \textbf{TC4} & \textbf{TC5} & \textbf{TC6} \\
+\hline
+1.1 -- Nội thất 2D (SharpGL) & $\triangle$ & $\triangle$ & $\triangle$ & $\triangle$ & $\triangle$ & \checkmark \\
+1.2 -- EduViz2D (WebGL) & $\times$ & $\triangle$ & $\times$ & $\triangle$ & $\triangle$ & $\triangle$ \\
+1.4 -- Hoạt cảnh 2D (SFML) & $\times$ & $\triangle$ & $\times$ & $\times$ & $\triangle$ & $\triangle$ \\
+2.1 -- Mặt 3D (SharpGL) & $\triangle$ & $\triangle$ & $\triangle$ & $\times$ & $\times$ & $\times$ \\
+2.2 -- Khối đặc CSG (OpenGL) & $\triangle$ & \checkmark & $\triangle$ & \checkmark & $\triangle$ & \checkmark \\
+\hline
+\end{tabular}
+\end{table}
+
+Hai thiếu sót gặp ở nhiều nhóm nhất là: (1) chưa đặt framework của đề tài vào pipeline hiển thị của nền tảng (TC3), và (2) chưa giới hạn rõ phạm vi, đối tượng phục vụ (TC1). Câu hỏi B.1--B.3 dưới đây trả lời trực tiếp cho thiếu sót thứ nhất.
+
+% =====================================================================
+\subsection{Phần B -- Câu 1: Đồ họa trên desktop, web và mobile khác nhau ở những điểm nào}
+\label{subsec:w9_platforms}
+
+\textit{Câu hỏi: Về kỹ thuật và ứng dụng trong đồ họa, môi trường desktop, web và mobile khác nhau ở những điểm nào?}
+
+Cả ba môi trường dùng chung một mô hình pipeline GPU (mục~\ref{subsec:w9_pipeline}); chúng khác nhau ở phần \emph{bao quanh} pipeline: phần cứng, API, cách tạo cửa sổ và ngữ cảnh đồ họa, cách điều khiển vòng lặp vẽ, cách đưa dữ liệu lên GPU và cách người dùng tương tác. WebGL được xây dựng từ OpenGL ES~2.0, phiên bản OpenGL dành cho thiết bị nhúng và di động, và được truy cập qua phần tử \texttt{<canvas>} của HTML5~\citep[tr.~18--20]{parisi2014programming}; vì vậy web và mobile gần nhau về API, còn desktop có API đầy đủ nhất.
+
+\begin{table}[H]
+\centering
+\caption{So sánh kỹ thuật và ứng dụng đồ họa trên ba môi trường}
+\label{tab:w9_platforms}
+\small
+\begin{tabularx}{\textwidth}{|p{2.2cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Tiêu chí} & \textbf{Desktop} & \textbf{Web} & \textbf{Mobile} \\
+\hline
+Phần cứng, ràng buộc & GPU rời hoặc tích hợp, bộ nhớ lớn, nguồn điện ổn định & Phụ thuộc máy người xem; chạy trong sandbox của trình duyệt & GPU tích hợp trong SoC, bộ nhớ chia sẻ; giới hạn pin và nhiệt \\
+\hline
+API đồ họa & OpenGL (đến 4.x), Direct3D, Vulkan; GDI, Direct2D cho 2D & Canvas 2D, SVG (2D); WebGL, WebGL~2, WebGPU (GPU) & OpenGL ES 2.0/3.x, Vulkan (Android), Metal (iOS) \\
+\hline
+Ngôn ngữ ứng dụng & C, C++, C\# (SharpGL), Python & JavaScript, TypeScript & Java/Kotlin (Android), Swift (iOS), C++ qua NDK \\
+\hline
+Tạo cửa sổ, ngữ cảnh & Thư viện cửa sổ: GLUT, GLFW, WinForms & \texttt{canvas.\allowbreak getContext()} & \texttt{GLSurfaceView} + EGL \\
+\hline
+Ngôn ngữ shader & GLSL (\texttt{\#version 330 core}...), HLSL & GLSL ES 1.00/3.00, WGSL (WebGPU) & GLSL ES; bắt buộc khai báo độ chính xác \\
+\hline
+Vòng lặp vẽ & Ứng dụng tự viết vòng lặp, tự đổi bộ đệm & Trình duyệt gọi hàm vẽ qua \texttt{request\allowbreak Animation\allowbreak Frame} & Hệ điều hành gọi \texttt{onDrawFrame} trên luồng vẽ riêng \\
+\hline
+Đưa dữ liệu lên GPU & Mảng C/C++ chuyển thẳng cho driver & Typed array (\texttt{Float32Array}) & Phải chép sang bộ nhớ native (\texttt{ByteBuffer}) \\
+\hline
+Tương tác & Chuột, bàn phím, màn hình lớn & Chuột, cảm ứng; đối tượng 3D không có sự kiện riêng & Cảm ứng đa điểm, cảm biến, xoay màn hình \\
+\hline
+Ứng dụng tiêu biểu & CAD, phần mềm dựng hình (Blender), game lớn, mô phỏng khoa học & Trực quan hóa dữ liệu, xem sản phẩm 3D, bản đồ, mô phỏng giáo dục & Game di động, thực tế tăng cường, bản đồ, bộ lọc camera \\
+\hline
+\end{tabularx}
+\end{table}
+
+\textbf{Khác biệt về kỹ thuật.}
+\begin{itemize}
+    \item \textit{Tạo ngữ cảnh đồ họa.} Trên desktop, chương trình gọi thư viện cửa sổ để tạo cửa sổ và ngữ cảnh OpenGL, ví dụ \texttt{glutCreateWindow}~\citep[tr.~40]{hearn2014computer} hay \texttt{glfwCreateWindow}~\citep[tr.~29]{devries2015learnopengl}. Trên web, ngữ cảnh là một đối tượng DOM lấy từ phần tử \texttt{<canvas>} bằng \texttt{getContext("2d")} hoặc \texttt{getContext("webgl")}~\citep[tr.~22]{parisi2014programming}. Trên Android, \texttt{GLSurfaceView} tạo ngữ cảnh thông qua EGL, giao diện nối OpenGL ES với hệ thống cửa sổ~\citep[tr.~xviii, 6--10]{brothaler2013opengl}.
+    \item \textit{Vòng lặp vẽ và trình bày khung hình.} Trên desktop, ứng dụng tự viết vòng lặp, vẽ vào bộ đệm sau rồi gọi \texttt{glfwSwapBuffers} để đổi bộ đệm trước/sau, tránh nhấp nháy~\citep[tr.~31]{devries2015learnopengl}. Trên web, ứng dụng không tự lặp mà đăng ký hàm vẽ với \texttt{requestAnimationFrame}; trình duyệt gọi hàm này đồng bộ với lần làm tươi màn hình và tự ghép canvas với phần còn lại của trang~\citep[tr.~19, 99--101]{parisi2014programming}\citep[tr.~20--23]{yinyang2012html5}. Trên Android, \texttt{GLSurfaceView} gọi \texttt{onDrawFrame} trên một luồng vẽ riêng và tự đổi bộ đệm khi hàm trả về~\citep[tr.~11--12]{brothaler2013opengl}.
+    \item \textit{Vòng đời ngữ cảnh.} Trên mobile, ngữ cảnh OpenGL ES có thể bị hủy khi ứng dụng bị tạm dừng, nên phải gọi \texttt{onPause}/\texttt{onResume} của \texttt{GLSurfaceView} và tạo lại tài nguyên trong \texttt{onSurfaceCreated}; \texttt{onSurfaceChanged} được gọi lại mỗi khi xoay màn hình~\citep[tr.~11]{brothaler2013opengl}. Desktop hầu như không gặp tình huống này.
+    \item \textit{Dữ liệu đỉnh.} Trên Android, mảng Java nằm trong bộ nhớ do máy ảo quản lý, nên phải chép sang bộ nhớ native bằng \texttt{ByteBuffer.allocateDirect} với thứ tự byte của nền tảng trước khi OpenGL ES đọc được~\citep[tr.~28]{brothaler2013opengl}. Trên web, dữ liệu phải ở dạng typed array như \texttt{Float32Array}~\citep[tr.~24]{parisi2014programming}.
+    \item \textit{Shader.} OpenGL ES~2.0 bỏ hoàn toàn pipeline cố định, nên mọi chương trình mobile và WebGL đều phải tự viết vertex shader và fragment shader~\citep[tr.~30]{brothaler2013opengl}. GLSL ES yêu cầu khai báo độ chính xác (\texttt{lowp}, \texttt{mediump}, \texttt{highp}); fragment shader không có độ chính xác mặc định cho số thực nên phải tự khai báo, ví dụ \texttt{precision mediump float;}~\citep[mục~4.5.4, tr.~50--51]{khronos2012glsles}. Desktop OpenGL 3.3 có thêm geometry shader và tessellation shader (tùy chọn)~\citep[tr.~36--37]{devries2015learnopengl}.
+    \item \textit{Mức hỗ trợ của API.} WebGL không có cây cảnh, không có định dạng tệp 3D sẵn và không báo sự kiện chuột cho từng đối tượng 3D; người lập trình phải tự làm hoặc dùng thư viện như Three.js~\citep[tr.~20]{parisi2014programming}.
+\end{itemize}
+
+\textbf{Khác biệt về ứng dụng.} Desktop phù hợp với ứng dụng cần dữ liệu lớn, độ chính xác cao và thao tác lâu (CAD, dựng hình, mô phỏng). Web phù hợp với ứng dụng cần chia sẻ rộng, không cài đặt (mô phỏng giáo dục như đề tài nhóm 1.2, cấu hình sản phẩm, trực quan hóa dữ liệu). Mobile phù hợp với ứng dụng gắn với cảm biến và cảm ứng (thực tế tăng cường, game, bản đồ), nhưng phải tiết kiệm số đỉnh, số lượt vẽ và độ phân giải vì giới hạn pin và nhiệt.
+
+% =====================================================================
+\subsection{Phần B -- Câu 2: Framework quy trình hiển thị một đối tượng đồ họa 2D/3D}
+\label{subsec:w9_pipeline}
+
+\textit{Câu hỏi: Vẽ framework thể hiện quy trình (pipeline) hiển thị một đối tượng đồ họa 2D/3D, và quy trình đó trên các nền tảng.}
+
+\textbf{1. Pipeline chung.} Một đối tượng được mô tả trong hệ tọa độ mô hình (MC), rồi lần lượt đi qua hệ tọa độ thế giới (WC), hệ quan sát (VC), hệ chiếu (PC), hệ chuẩn hóa (NC) và hệ thiết bị (DC)~\citep[tr.~30, 304--305]{hearn2014computer}. Trên phần cứng hiện đại, các phép biến đổi này chạy trong vertex shader; sau đó đối tượng được raster hóa thành các mảnh (fragment), fragment shader tính màu từng mảnh, rồi qua kiểm tra độ sâu và trộn màu trước khi ghi vào framebuffer~\citep[tr.~35--37]{devries2015learnopengl}. Hình~\ref{fig:w9_pipeline} ghép hai cách nhìn này.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>=latex, font=\small,
+  box/.style={draw, rounded corners, align=center, text width=2.6cm, minimum height=1.25cm, fill=gray!8},
+  gpu/.style={draw, rounded corners, align=center, text width=2.6cm, minimum height=1.25cm, fill=blue!8}]
+  % Hang 1
+  \node[box] (a1) at (0,0)    {\textbf{1. Ứng dụng (CPU)}\\mô hình, dữ liệu đỉnh, sự kiện};
+  \node[gpu] (a2) at (3.4,0)  {\textbf{2. Xử lý đỉnh}\\MC$\to$WC$\to$\\VC$\to$PC\\(vertex shader)};
+  \node[gpu] (a3) at (6.8,0)  {\textbf{3. Lắp ráp, cắt xén}\\chia phối cảnh $\to$ NC};
+  \node[gpu] (a4) at (10.2,0) {\textbf{4. Ánh xạ khung nhìn}\\NC$\to$DC};
+  % Hang 2
+  \node[gpu] (b1) at (0,-2.4)    {\textbf{5. Raster hóa}\\tam giác $\to$ mảnh};
+  \node[gpu] (b2) at (3.4,-2.4)  {\textbf{6. Xử lý mảnh}\\màu, chiếu sáng, texture\\(fragment shader)};
+  \node[gpu] (b3) at (6.8,-2.4)  {\textbf{7. Kiểm tra độ sâu, trộn màu}};
+  \node[box] (b4) at (10.2,-2.4) {\textbf{8. Framebuffer}\\$\to$ đổi bộ đệm $\to$ màn hình};
+  \draw[->] (a1) -- (a2); \draw[->] (a2) -- (a3); \draw[->] (a3) -- (a4);
+  \draw[->] (a4.south) -- ++(0,-0.45) -| (b1.north);
+  \draw[->] (b1) -- (b2); \draw[->] (b2) -- (b3); \draw[->] (b3) -- (b4);
+\end{tikzpicture}}
+\caption{Pipeline hiển thị một đối tượng đồ họa. Khối nền xanh chạy trên GPU; khối 2 và 6 lập trình được bằng shader.}
+\label{fig:w9_pipeline}
+\end{figure}
+
+\textbf{2. Khác biệt giữa 2D và 3D trong cùng pipeline.}
+\begin{itemize}
+    \item \textit{2D:} khối~2 chỉ còn biến đổi affine $3\times 3$ và phép biến đổi cửa sổ--khung nhìn (window--viewport) đã học ở tuần~6; không có phép chiếu, cắt xén theo hình chữ nhật cửa sổ~\citep[tr.~228--229]{hearn2014computer}. Khối~7 thường chỉ trộn màu; thứ tự trước--sau do thứ tự vẽ quyết định. Canvas 2D thậm chí không lộ ra shader: người lập trình gọi lệnh vẽ đường, tô hình, trình duyệt tự raster hóa.
+    \item \textit{3D:} khối~2 có đủ ma trận mô hình, quan sát và chiếu $4 \times 4$; khối~3 cắt theo khối nhìn (view volume) và chia phối cảnh cho $w$; khối~6 tính chiếu sáng; khối~7 cần bộ đệm độ sâu để khử mặt khuất.
+\end{itemize}
+
+\textbf{3. Pipeline trên từng nền tảng.} Các khối 2--7 giống nhau (đều do driver và GPU thực hiện); khác biệt nằm ở khối~1 và khối~8, như Bảng~\ref{tab:w9_pipeline_platform}.
+
+\begin{table}[H]
+\centering
+\caption{Ai thực hiện từng giai đoạn của pipeline trên ba nền tảng}
+\label{tab:w9_pipeline_platform}
+\small
+\begin{tabularx}{\textwidth}{|p{2.6cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Giai đoạn} & \textbf{Desktop (OpenGL)} & \textbf{Web (WebGL)} & \textbf{Mobile (Android, OpenGL ES)} \\
+\hline
+Khởi tạo cửa sổ, ngữ cảnh & GLFW/GLUT/SharpGL tạo cửa sổ và ngữ cảnh & Trang HTML có \texttt{<canvas>}; \texttt{get\allowbreak Context\allowbreak ("webgl")} & Activity tạo \texttt{GLSurfaceView}; EGL tạo ngữ cảnh \\
+\hline
+Nạp dữ liệu, shader (khối 1) & Mảng C++ $\to$ VBO; GLSL 3.30 & \texttt{Float32Array} $\to$ buffer; GLSL ES là chuỗi JavaScript & \texttt{ByteBuffer} native $\to$ OpenGL ES; GLSL ES \\
+\hline
+Khối 2--7 & Driver OpenGL $\to$ GPU & Trình duyệt kiểm tra lệnh rồi chuyển cho driver của hệ điều hành $\to$ GPU & Driver OpenGL ES $\to$ GPU di động \\
+\hline
+Điều khiển vòng lặp & \texttt{while} trong \texttt{main} & \texttt{request\allowbreak Animation\allowbreak Frame} & \texttt{onDrawFrame} trên luồng vẽ \\
+\hline
+Trình bày (khối 8) & \texttt{glfwSwapBuffers}, hệ điều hành hiển thị cửa sổ & Trình duyệt ghép canvas với trang, rồi hiển thị & \texttt{GLSurfaceView} tự đổi bộ đệm, hệ điều hành ghép lên màn hình \\
+\hline
+\end{tabularx}
+\end{table}
+
+Áp vào các đề tài: nhóm 1.1 và 2.1 (SharpGL) đi theo cột desktop; nhóm 1.2 (WebGL) đi theo cột web và cần chỉ ra Loop--Blinn nằm ở khối~6; nhóm 1.4 (SFML) đi theo cột desktop, với \texttt{sf::Transform} là khối~2 dạng 2D; nhóm 2.2 tính ảnh bằng ray casting trên CPU nên bỏ qua khối 2--7 và chỉ dùng khối~8 (\texttt{glDrawPixels}).
+
+% =====================================================================
+\subsection{Phần B -- Câu 3: Khác biệt khi hiển thị đối tượng 2D/3D trên desktop, web, mobile và ví dụ mã nguồn}
+\label{subsec:w9_code}
+
+\textit{Câu hỏi: Nêu sự khác biệt trong quy trình hiển thị đối tượng đồ họa 2D/3D trên môi trường desktop, web, mobile, và cho ví dụ tiêu biểu (mã cơ bản để hiển thị).}
+
+Để thấy rõ khác biệt, ba ví dụ dưới đây hiển thị \emph{cùng một đối tượng}: một tam giác ba màu quay quanh trục $Oy$ (ma trận quay đặt trong uniform \texttt{uMVP}). Phần shader gần như giống nhau; khác biệt nằm ở phần tạo ngữ cảnh, nạp dữ liệu, vòng lặp và vòng đời. Các bước tối thiểu để vẽ bằng WebGL (tạo canvas, lấy ngữ cảnh, đặt viewport, tạo buffer, ma trận, shader, rồi vẽ) được liệt kê trong~\citet[tr.~20--21]{parisi2014programming}; desktop và mobile có cùng các bước đó nhưng dùng API khác.
+
+\textbf{Ví dụ 1 -- Desktop: C++, GLFW + GLAD, OpenGL 3.3 core.}
+\begin{lstlisting}[language=C++]
+#include <glad/glad.h>
+#include <GLFW/glfw3.h>
+#include <cmath>
+
+static const char* VS =
+  "#version 330 core\n"
+  "layout(location = 0) in vec3 aPos;\n"
+  "layout(location = 1) in vec3 aColor;\n"
+  "uniform mat4 uMVP;\n"
+  "out vec3 vColor;\n"
+  "void main() { vColor = aColor; gl_Position = uMVP * vec4(aPos, 1.0); }\n";
+static const char* FS =
+  "#version 330 core\n"
+  "in vec3 vColor; out vec4 FragColor;\n"
+  "void main() { FragColor = vec4(vColor, 1.0); }\n";
+
+static GLuint compile(GLenum type, const char* src) {
+  GLuint s = glCreateShader(type);
+  glShaderSource(s, 1, &src, nullptr);
+  glCompileShader(s);
+  return s;
+}
+
+int main() {
+  glfwInit();                                       // (1) cua so + ngu canh
+  glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+  glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+  glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+  GLFWwindow* win = glfwCreateWindow(800, 600, "Desktop", nullptr, nullptr);
+  glfwMakeContextCurrent(win);
+  gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
+
+  GLuint prog = glCreateProgram();                  // (2) shader
+  glAttachShader(prog, compile(GL_VERTEX_SHADER, VS));
+  glAttachShader(prog, compile(GL_FRAGMENT_SHADER, FS));
+  glLinkProgram(prog);
+
+  float v[] = { -0.5f,-0.5f,0, 1,0,0,   0.5f,-0.5f,0, 0,1,0,   0,0.5f,0, 0,0,1 };
+  GLuint vao, vbo;                                  // (3) du lieu dinh -> GPU
+  glGenVertexArrays(1, &vao); glBindVertexArray(vao);
+  glGenBuffers(1, &vbo); glBindBuffer(GL_ARRAY_BUFFER, vbo);
+  glBufferData(GL_ARRAY_BUFFER, sizeof(v), v, GL_STATIC_DRAW);
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
+  glEnableVertexAttribArray(0);
+  glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float),
+                        (void*)(3 * sizeof(float)));
+  glEnableVertexAttribArray(1);
+  GLint uMVP = glGetUniformLocation(prog, "uMVP");
+
+  while (!glfwWindowShouldClose(win)) {             // (4) vong lap tu viet
+    float a = (float)glfwGetTime(), c = cosf(a), s = sinf(a);
+    float mvp[16] = { c,0,-s,0,  0,1,0,0,  s,0,c,0,  0,0,0,1 };  // R_y, column-major
+    glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glUseProgram(prog);
+    glUniformMatrix4fv(uMVP, 1, GL_FALSE, mvp);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glfwSwapBuffers(win);                           // (5) tu doi bo dem
+    glfwPollEvents();
+  }
+  glfwTerminate();
+}
+\end{lstlisting}
+
+\textbf{Ví dụ 2a -- Web, đối tượng 2D bằng Canvas 2D.} Canvas 2D không cần shader hay buffer; mỗi lệnh vẽ được trình duyệt raster hóa ngay~\citep[tr.~24--26]{yinyang2012html5}.
+\begin{lstlisting}[language=HTML]
+<canvas id="c2" width="400" height="300"></canvas>
+<script>
+  const ctx = document.getElementById("c2").getContext("2d");
+  ctx.fillStyle = "#3366cc";
+  ctx.fillRect(40, 40, 120, 80);                  // hinh chu nhat
+  ctx.beginPath();
+  ctx.arc(260, 150, 50, 0, 2 * Math.PI);          // duong tron
+  ctx.strokeStyle = "#cc3333"; ctx.lineWidth = 3;
+  ctx.stroke();
+</script>
+\end{lstlisting}
+
+\textbf{Ví dụ 2b -- Web, cùng tam giác với WebGL (GLSL ES 1.00).}
+\begin{lstlisting}[language=HTML]
+<canvas id="c" width="400" height="300"></canvas>
+<script>
+const canvas = document.getElementById("c");
+const gl = canvas.getContext("webgl");                 // (1) ngu canh tu canvas
+const VS = `attribute vec3 aPos; attribute vec3 aColor;
+  uniform mat4 uMVP; varying vec3 vColor;
+  void main() { vColor = aColor; gl_Position = uMVP * vec4(aPos, 1.0); }`;
+const FS = `precision mediump float;                   // bat buoc khai bao
+  varying vec3 vColor;
+  void main() { gl_FragColor = vec4(vColor, 1.0); }`;
+function compile(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src); gl.compileShader(s); return s;
+}
+const prog = gl.createProgram();                        // (2) shader
+gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+gl.linkProgram(prog);
+
+const v = new Float32Array([-0.5,-0.5,0, 1,0,0,  0.5,-0.5,0, 0,1,0,  0,0.5,0, 0,0,1]);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());      // (3) typed array -> GPU
+gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
+const aPos = gl.getAttribLocation(prog, "aPos");
+const aColor = gl.getAttribLocation(prog, "aColor");
+gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 24, 0);
+gl.enableVertexAttribArray(aPos);
+gl.vertexAttribPointer(aColor, 3, gl.FLOAT, false, 24, 12);
+gl.enableVertexAttribArray(aColor);
+const uMVP = gl.getUniformLocation(prog, "uMVP");
+
+function frame(t) {                                     // (4) trinh duyet goi
+  const a = t / 1000, c = Math.cos(a), s = Math.sin(a);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.clearColor(0.1, 0.1, 0.1, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(prog);
+  gl.uniformMatrix4fv(uMVP, false,
+      new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]));
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  requestAnimationFrame(frame);                         // (5) khong co swap
+}
+requestAnimationFrame(frame);
+</script>
+\end{lstlisting}
+
+\textbf{Ví dụ 3 -- Mobile: Android, Java, OpenGL ES 2.0.} Hai shader \texttt{VS}, \texttt{FS} dùng lại nguyên văn chuỗi GLSL ES của Ví dụ~2b.
+\begin{lstlisting}[language=Java]
+// MainActivity.java
+public class MainActivity extends Activity {
+  private GLSurfaceView view;
+  @Override protected void onCreate(Bundle b) {
+    super.onCreate(b);
+    view = new GLSurfaceView(this);                    // (1) be mat + EGL
+    view.setEGLContextClientVersion(2);
+    view.setRenderer(new TriangleRenderer());
+    setContentView(view);
+  }
+  @Override protected void onPause()  { super.onPause();  view.onPause(); }
+  @Override protected void onResume() { super.onResume(); view.onResume(); }
+}
+
+// TriangleRenderer.java   (import static android.opengl.GLES20.*;)
+public class TriangleRenderer implements GLSurfaceView.Renderer {
+  private static final String VS = "...";  // giong Vi du 2b
+  private static final String FS = "...";  // giong Vi du 2b
+  private final FloatBuffer data = ByteBuffer.allocateDirect(18 * 4)  // (3) native
+      .order(ByteOrder.nativeOrder()).asFloatBuffer()
+      .put(new float[]{ -0.5f,-0.5f,0, 1,0,0,  0.5f,-0.5f,0, 0,1,0,  0,0.5f,0, 0,0,1 });
+  private final float[] mvp = new float[16];
+  private int prog, aPos, aColor, uMVP;
+
+  private static int compile(int type, String src) {
+    int s = glCreateShader(type);
+    glShaderSource(s, src); glCompileShader(s); return s;
+  }
+  @Override public void onSurfaceCreated(GL10 unused, EGLConfig cfg) {
+    prog = glCreateProgram();                           // (2) tao lai moi lan
+    glAttachShader(prog, compile(GL_VERTEX_SHADER, VS));  //     mat ngu canh
+    glAttachShader(prog, compile(GL_FRAGMENT_SHADER, FS));
+    glLinkProgram(prog);
+    aPos = glGetAttribLocation(prog, "aPos");
+    aColor = glGetAttribLocation(prog, "aColor");
+    uMVP = glGetUniformLocation(prog, "uMVP");
+  }
+  @Override public void onSurfaceChanged(GL10 unused, int w, int h) {
+    glViewport(0, 0, w, h);                             // goi lai khi xoay man hinh
+  }
+  @Override public void onDrawFrame(GL10 unused) {      // (4) luong ve goi
+    float deg = (SystemClock.uptimeMillis() % 6000L) * 0.06f;
+    Matrix.setRotateM(mvp, 0, deg, 0f, 1f, 0f);
+    glClearColor(0.1f, 0.1f, 0.1f, 1f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glUseProgram(prog);
+    data.position(0);
+    glVertexAttribPointer(aPos, 3, GL_FLOAT, false, 24, data);
+    glEnableVertexAttribArray(aPos);
+    data.position(3);
+    glVertexAttribPointer(aColor, 3, GL_FLOAT, false, 24, data);
+    glEnableVertexAttribArray(aColor);
+    glUniformMatrix4fv(uMVP, 1, false, mvp, 0);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+  }                                                     // (5) tu doi bo dem
+}
+\end{lstlisting}
+
+\textbf{Đối chiếu năm điểm đánh số trong mã.}
+\begin{enumerate}
+    \item \textit{Ngữ cảnh:} desktop tự tạo cửa sổ và chọn phiên bản OpenGL; web lấy ngữ cảnh từ canvas có sẵn trên trang; Android để \texttt{GLSurfaceView} và EGL tạo.
+    \item \textit{Shader:} desktop dùng GLSL 3.30 (\texttt{in}/\texttt{out}, \texttt{layout}); web và mobile dùng GLSL ES 1.00 (\texttt{attribute}/\texttt{varying}, \texttt{gl\_FragColor}) và phải khai báo \texttt{precision} trong fragment shader. Trên Android, shader phải được tạo lại trong \texttt{onSurfaceCreated} vì ngữ cảnh có thể bị hủy.
+    \item \textit{Dữ liệu:} mảng C++ đưa thẳng vào \texttt{glBufferData}; JavaScript cần \texttt{Float32Array}; Java cần \texttt{ByteBuffer.allocateDirect} theo thứ tự byte native.
+    \item \textit{Vòng lặp:} desktop tự viết \texttt{while}; web đăng ký \texttt{requestAnimationFrame} mỗi khung; Android để hệ thống gọi \texttt{onDrawFrame} trên luồng vẽ riêng.
+    \item \textit{Trình bày:} chỉ desktop gọi đổi bộ đệm tường minh; trình duyệt và \texttt{GLSurfaceView} tự trình bày sau khi hàm vẽ trả về.
+\end{enumerate}
+
+\textbf{Chuyển từ 2D sang 3D đầy đủ.} Ở cả ba nền tảng, chỉ cần thêm cùng các bước: (a) bật bộ đệm độ sâu (\texttt{glEnable(GL\_DEPTH\_TEST)} và xóa thêm \texttt{GL\_DEPTH\_BUFFER\_BIT}); (b) nhân thêm ma trận chiếu phối cảnh vào \texttt{uMVP} (desktop thường dùng thư viện GLM, web dùng glMatrix với \texttt{mat4.perspective}~\citep[tr.~24--25]{parisi2014programming}, Android dùng \texttt{Matrix.perspectiveM}); (c) thay tam giác bằng lưới đỉnh có chỉ số; (d) thêm pháp tuyến và tính chiếu sáng trong shader.
+
+% =====================================================================
+\subsection{Phần B -- Câu 4: Phương pháp biểu diễn đối tượng ba chiều theo khối đặc (solid)}
+\label{subsec:w9_solid}
+
+\textit{Câu hỏi: Trình bày phương pháp biểu diễn đối tượng 3 chiều theo solid. Cấu trúc dữ liệu cây CSG biểu diễn được tính chất solid như thế nào?}
+
+\textbf{1. Thế nào là một khối đặc.} Một khối đặc là một tập điểm $S \subset \mathbb{R}^3$ bị chặn, đóng và \emph{chính quy}: $S = \overline{\mathrm{int}(S)}$, tức là $S$ bằng bao đóng của phần trong của nó. Điều kiện chính quy loại bỏ các mặt, cạnh, điểm ``treo'' không có thể tích~\citep{requicha1980representations,foley1996computer}. Với một khối đặc, mọi điểm $p$ phân loại được thành \emph{trong}, \emph{trên biên} hoặc \emph{ngoài}, và vì vậy tính được thể tích, khối lượng. Đây là khác biệt với mô hình chỉ có bề mặt (một lưới tam giác hở không có ``bên trong'').
+
+\textbf{2. Các phương pháp biểu diễn.} Các cách biểu diễn khối đặc thường được chia thành hai nhóm lớn: biểu diễn biên mô tả vật thể bằng tập mặt ngăn cách phần trong với môi trường, và biểu diễn phân hoạch không gian chia vùng chứa vật thể thành các khối nhỏ không chồng lấn~\citep[tr.~305]{hearn1997computer}. Cùng với CSG và quét, có năm phương pháp chính:
+
+\begin{itemize}
+    \item \textit{Biểu diễn biên (B-rep).} Lưới đa giác hoặc mảnh spline khép kín. Để lưới là biên của một khối đặc, mặt phải kín, mỗi cạnh thuộc đúng hai mặt, các mặt không tự cắt; với khối không có lỗ thủng, số đỉnh, cạnh, mặt thỏa công thức Euler $V - E + F = 2$. Cấu trúc dữ liệu thường dùng là bảng đỉnh--cạnh--mặt hoặc half-edge, lưu quan hệ kề để kiểm tra các điều kiện trên.
+    \item \textit{Quét (sweep).} Cho một tiết diện 2D di chuyển theo đường thẳng (quét tịnh tiến) hoặc quay quanh trục (quét tròn xoay) để sinh khối~\citep[tr.~355--356]{hearn1997computer}. Đây cũng là cách TABSURF và REVSURF của nhóm 2.1 sinh mặt.
+    \item \textit{Dựng khối đặc (CSG).} Ghép các khối nguyên thủy (hộp, cầu, trụ, nón,\ldots) bằng phép hợp, giao, hiệu; đối tượng được biểu diễn bằng một cây nhị phân~\citep[tr.~356--357]{hearn1997computer}.
+    \item \textit{Phân hoạch không gian đều và octree.} Chia không gian thành voxel; octree chia đệ quy khối lập phương thành 8 khối con, nút đồng nhất (toàn đặc hoặc toàn rỗng) dừng chia, nút không đồng nhất chia tiếp~\citep[tr.~359--361]{hearn1997computer}. Octree lưu được cả thông tin bên trong vật thể, nên phổ biến trong ảnh y khoa.
+    \item \textit{Cây BSP.} Giống octree nhưng mỗi bước chia không gian làm hai bằng một mặt phẳng có vị trí và hướng tùy ý, nên thích nghi tốt hơn với hình dạng vật thể và cây nông hơn~\citep[tr.~362]{hearn1997computer}.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{So sánh các phương pháp biểu diễn khối đặc}
+\label{tab:w9_solid_compare}
+\small
+\begin{tabularx}{\textwidth}{|p{2.3cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Tiêu chí} & \textbf{B-rep} & \textbf{CSG} & \textbf{Octree / voxel} & \textbf{BSP} \\
+\hline
+Bảo đảm là khối đặc & Phải kiểm tra (kín, đa tạp) & Có, theo cách dựng & Có (tập ô đặc) & Có (tập ô lồi trong) \\
+\hline
+Biểu diễn duy nhất & Không & Không (nhiều cây cho một vật) & Có (với lưới cố định) & Không \\
+\hline
+Phép Boolean & Khó (tính giao tuyến mặt) & Rất dễ (thêm một nút) & Dễ (duyệt song song hai cây) & Trộn hai cây \\
+\hline
+Hiển thị bằng GPU & Trực tiếp & Gián tiếp (ray casting hoặc đổi sang B-rep) & Gián tiếp & Duyệt cây theo thứ tự xa--gần \\
+\hline
+Độ chính xác & Cao & Chính xác theo khối nguyên thủy & Phụ thuộc độ phân giải & Chính xác với đa diện \\
+\hline
+\end{tabularx}
+\end{table}
+
+\textbf{3. Cấu trúc dữ liệu cây CSG và vì sao nó biểu diễn được tính chất solid.}
+Cây CSG là cây nhị phân. Mỗi \emph{lá} chứa một khối nguyên thủy, gồm loại khối, tham số hình học (bán kính, kích thước) và ma trận biến đổi $M$ đặt khối từ hệ tọa độ mô hình vào hệ tọa độ thế giới. Mỗi \emph{nút trong} chứa một phép toán Boolean chính quy (hợp $\cup^*$, giao $\cap^*$, hiệu $-^*$) và hai con trỏ con~\citep[tr.~357--358]{hearn1997computer}. Một cài đặt tối thiểu:
+
+\begin{lstlisting}[language=C++]
+enum class Op   { Union, Intersect, Difference };
+enum class Kind { Box, Sphere, Cylinder, Cone };
+enum class Cls  { In, On, Out };                 // phan loai diem
+
+struct CSGNode {
+  bool  isLeaf;
+  // --- la: khoi nguyen thuy ---
+  Kind  kind;  float params[3];                 // vd: ban kinh, chieu cao
+  Mat4  M, Minv;                                // dat khoi vao the gioi
+  // --- nut trong: phep Boolean chinh quy ---
+  Op    op;  CSGNode *left, *right;
+};
+\end{lstlisting}
+
+Tính chất ``solid'' của cây đến từ ba điểm:
+\begin{enumerate}
+    \item \textit{Lá là khối đặc hợp lệ.} Mỗi khối nguyên thủy có một hàm ẩn $f(p)$ với $f(p) < 0$ ở trong, $f(p) = 0$ trên biên và $f(p) > 0$ ở ngoài (ví dụ cầu đơn vị: $f(p) = \lVert p \rVert^2 - 1$). Vì vậy lá biết phân loại mọi điểm, tức là biết rõ phần trong của mình. Biến đổi $M$ là affine khả nghịch nên ảnh của một khối đặc vẫn là khối đặc; để phân loại điểm $p$ trong thế giới chỉ cần xét $f(M^{-1}p)$.
+    \item \textit{Phép toán ở nút trong đóng trên tập khối đặc.} Phép Boolean chính quy của hai khối đặc luôn cho một khối đặc (mục~\ref{subsec:w9_boolean}). Theo quy nạp từ lá lên gốc, mọi cây CSG dựng từ khối nguyên thủy hợp lệ đều biểu diễn một khối đặc hợp lệ; không cần kiểm tra tính kín như với B-rep.
+    \item \textit{Cây trả lời được câu hỏi trong/ngoài.} Giải thuật~\ref{alg:w9_pmc} phân loại một điểm bằng cách duyệt cây: lá dùng hàm ẩn, nút trong kết hợp kết quả hai con theo bảng của phép toán. Đây chính là định nghĩa ``solid'' ở dạng tính toán được, và là nền của ray casting, tính thể tích ở mục sau.
+\end{enumerate}
+
+\begin{algorithm}[H]
+\caption{Phân loại điểm (point membership classification) trên cây CSG}
+\label{alg:w9_pmc}
+\begin{algorithmic}[1]
+\Require Nút $N$ của cây CSG, điểm $p$ trong hệ tọa độ thế giới
+\Ensure Một trong ba giá trị \textbf{Trong}, \textbf{Biên}, \textbf{Ngoài}
+\Function{Classify}{$N, p$}
+  \If{$N$ là lá}
+    \State $v \gets f_N(M_N^{-1} p)$ \Comment{hàm ẩn của khối nguyên thủy}
+    \State \Return \textbf{Trong} nếu $v<0$; \textbf{Biên} nếu $v=0$; \textbf{Ngoài} nếu $v>0$
+  \EndIf
+  \State $a \gets$ \Call{Classify}{$N.\mathit{left}, p$}; \quad $b \gets$ \Call{Classify}{$N.\mathit{right}, p$}
+  \If{$N.\mathit{op} = \cup^*$}
+    \State \Return \textbf{Trong} nếu $a$ hoặc $b$ là \textbf{Trong}; \textbf{Ngoài} nếu cả hai \textbf{Ngoài}; còn lại \textbf{Biên}
+  \ElsIf{$N.\mathit{op} = \cap^*$}
+    \State \Return \textbf{Ngoài} nếu $a$ hoặc $b$ là \textbf{Ngoài}; \textbf{Trong} nếu cả hai \textbf{Trong}; còn lại \textbf{Biên}
+  \Else \Comment{$A -^* B = A \cap^* \overline{B}$: đảo vai trò trong/ngoài của $b$}
+    \State $b' \gets$ \textbf{Ngoài} nếu $b=$\textbf{Trong}; \textbf{Trong} nếu $b=$\textbf{Ngoài}; \textbf{Biên} nếu $b=$\textbf{Biên}
+    \State \Return kết quả của nhánh $\cap^*$ với $(a, b')$
+  \EndIf
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+Trường hợp cả hai con cùng \textbf{Biên} thực ra còn cần xét lân cận của $p$ (hai mặt chạm nhau từ cùng phía hay ngược phía); các cài đặt thực tế, như ray casting dưới đây, tránh trường hợp này vì làm việc với các đoạn có độ dài dương.
+
+% =====================================================================
+\subsection{Phần B -- Câu 5: Các toán tử hội, giao, hiệu trên khối đặc}
+\label{subsec:w9_boolean}
+
+\textit{Câu hỏi: Trình bày các toán tử hội, giao (và hiệu) giữa các khối đặc.}
+
+\textbf{1. Định nghĩa và vì sao phải chính quy hóa.} Với $A, B$ là hai khối đặc, ba phép toán tập hợp thông thường là $A \cup B$ (điểm thuộc $A$ hoặc $B$), $A \cap B$ (điểm thuộc cả hai) và $A - B$ (điểm thuộc $A$ nhưng không thuộc $B$)~\citep[tr.~356--357]{hearn1997computer}. Tuy nhiên phép toán thông thường có thể cho kết quả không phải khối đặc. Ví dụ hai khối lập phương $[0,1]^3$ và $[1,2]\times[0,1]^2$ chỉ chạm nhau ở mặt $x = 1$: giao thông thường của chúng là một hình vuông phẳng, không có thể tích. Vì vậy mô hình khối đặc dùng phép toán \emph{chính quy}~\citep{requicha1980representations}:
+\begin{equation}
+A \cup^* B = \overline{\mathrm{int}(A \cup B)}, \qquad
+A \cap^* B = \overline{\mathrm{int}(A \cap B)}, \qquad
+A -^* B = \overline{\mathrm{int}(A - B)}.
+\end{equation}
+Lấy phần trong rồi lấy bao đóng sẽ xóa mọi phần không có thể tích; ở ví dụ trên $A \cap^* B = \varnothing$. Hợp và giao có tính giao hoán, kết hợp; hiệu không giao hoán ($A -^* B \ne B -^* A$), và $A -^* B = A \cap^* \overline{B}$, nên một cài đặt chỉ cần hợp, giao và phép đảo trong/ngoài.
+
+\textbf{2. Cài đặt bằng ray casting (cách của Roth, nhóm 2.2 chọn).} Từ mỗi điểm ảnh trên ``mặt phẳng bắn tia'', bắn một tia vào cảnh; mỗi khối nguyên thủy cắt tia thành các đoạn $[t_{\text{vào}}, t_{\text{ra}}]$; các điểm cắt được sắp theo khoảng cách, rồi phép toán Boolean được thực hiện trên các đoạn thay vì trên khối~\citep[tr.~357--358]{hearn1997computer}\citep{roth1982ray}. Để tính giao điểm, tia được biến đổi về hệ tọa độ mô hình của khối bằng ma trận nghịch đảo của phép biến đổi mô hình~\citep[tr.~358]{hearn1997computer}. Ví dụ trên một tia, khối $A$ cho đoạn $[2, 6]$, khối $B$ cho đoạn $[4, 9]$:
+\begin{equation}
+A \cup^* B : [2, 9], \qquad A \cap^* B : [4, 6], \qquad A -^* B : [2, 4], \qquad B -^* A : [6, 9].
+\end{equation}
+Điểm đầu của đoạn kết quả gần nhất là bề mặt nhìn thấy tại điểm ảnh đó; pháp tuyến tại điểm này dùng để tô bóng. Với cây nhiều tầng, danh sách đoạn được tính từ lá lên gốc: mỗi nút trong nhận hai danh sách đoạn đã sắp xếp của hai con và trộn chúng như trộn hai dãy trong merge sort, giữ lại phần thỏa điều kiện của phép toán.
+
+\begin{algorithm}[H]
+\caption{Kết hợp hai danh sách đoạn trên một tia theo phép toán Boolean}
+\label{alg:w9_interval}
+\begin{algorithmic}[1]
+\Require Hai danh sách đoạn rời nhau, đã sắp xếp $L_A, L_B$; phép toán $op \in \{\cup^*, \cap^*, -^*\}$
+\Ensure Danh sách đoạn $L$ của kết quả
+\State $T \gets$ tất cả đầu mút của $L_A$ và $L_B$, sắp tăng dần
+\State $L \gets \varnothing$; \quad $inA \gets$ \textbf{false}; \quad $inB \gets$ \textbf{false}; \quad $inR \gets$ \textbf{false}
+\For{mỗi $t \in T$ theo thứ tự}
+  \State Cập nhật $inA$, $inB$ (đảo trạng thái nếu $t$ là đầu mút của $L_A$, $L_B$)
+  \State $r \gets (inA \lor inB)$ nếu $op=\cup^*$; $(inA \land inB)$ nếu $op=\cap^*$; $(inA \land \lnot inB)$ nếu $op=-^*$
+  \If{$r \ne inR$}
+    \State Nếu $r$: mở đoạn mới tại $t$; ngược lại: đóng đoạn tại $t$ và thêm vào $L$ nếu độ dài $> 0$
+    \State $inR \gets r$
+  \EndIf
+\EndFor
+\State \Return $L$
+\end{algorithmic}
+\end{algorithm}
+
+Việc bỏ các đoạn có độ dài bằng 0 khi đóng đoạn chính là phép chính quy hóa trên tia. Độ phức tạp cho một tia là $O(k \log k)$ với $k$ là số đầu mút; toàn ảnh là $O(\text{số điểm ảnh} \times \text{số khối})$, đúng nhận xét của nhóm 2.2.
+
+\textbf{3. Tính thể tích và khối lượng từ kết quả Boolean.} Chia mặt phẳng bắn tia thành các ô diện tích $A_{ij}$; với tia qua ô $(i,j)$, gọi $\Delta z_{ij}$ là tổng độ dài các đoạn kết quả (nếu vật có lỗ rỗng thì cộng nhiều đoạn). Khi đó~\citep[tr.~358--359]{hearn1997computer}:
+\begin{equation}
+V \approx \sum_{i,j} A_{ij}\, \Delta z_{ij}, \qquad
+m \approx \sum_{i,j} A_{ij} \int_{\text{đoạn}} \rho(x_i, y_j, z)\, dz .
+\end{equation}
+Chia ô càng nhỏ thì sai số càng giảm. Ở ví dụ tia trên, $A \cap^* B$ đóng góp $\Delta z = 2$ còn $A \cup^* B$ đóng góp $\Delta z = 7$.
+
+\textbf{4. Cài đặt trên các biểu diễn khác.}
+\begin{itemize}
+    \item \textit{Octree:} hai octree trên cùng một vùng không gian được duyệt song song từng octant. Với phép hợp, octant đặc nếu đặc ở ít nhất một cây; với phép giao, octant đặc nếu đặc ở cả hai cây; với phép hiệu, octant đặc nếu đặc ở cây thứ nhất và rỗng ở cây thứ hai; octant không đồng nhất thì xuống tiếp các con~\citep[tr.~361--362]{hearn1997computer}.
+    \item \textit{Cây BSP:} cắt cây $B$ bằng mặt phân hoạch ở gốc của cây $A$ rồi trộn đệ quy; khi chạm lá của $A$ thì áp luật: với phép hợp, lá \textbf{Trong} giữ \textbf{Trong}, lá \textbf{Ngoài} thay bằng cây con của $B$; phép giao làm ngược lại; phép hiệu dùng phần bù của $B$~\citep{naylor1990merging}. Đây là thuật toán nhóm 2.2 đã minh họa.
+    \item \textit{B-rep:} phải tính giao tuyến của mọi cặp mặt, tách mặt theo giao tuyến, phân loại từng mảnh là trong hay ngoài khối kia rồi giữ hoặc bỏ. Cách này cho kết quả chính xác nhưng khó cài đặt bền vững (sai số số thực, mặt trùng nhau), đó là lý do có các công trình như Mesh Arrangements mà nhóm 2.2 đã khảo sát.
+\end{itemize}
