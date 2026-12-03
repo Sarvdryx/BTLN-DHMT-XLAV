@@ -32,6 +32,13 @@ $\vec u \ne \vec 0$ (vì $\vec e \nparallel \vec N$), $\vec v \ne \vec 0$ và $\
 
 \textbf{Nhận xét.} Hai cách biểu diễn có cùng ``bậc tự do'': mặt phẳng trong không gian có $3$ bậc tự do; ba điểm có $9$ tọa độ nhưng mọi bộ ba điểm trên cùng mặt phẳng đều cho cùng kết quả, còn cặp $(R_0, \vec N)$ có $6$ tọa độ nhưng $R_0$ chạy được trên mặt phẳng ($2$ bậc) và $\vec N$ chỉ quan trọng về phương ($1$ bậc). Trong cấu trúc dữ liệu (Polygon-surface table, trang 6), mỗi đa giác được lưu bằng các đỉnh; pháp tuyến được tính một lần theo~(\ref{eq:proj_plane_cross}) và lưu kèm để dùng cho chiếu, khử mặt khuất và chiếu sáng. Lưu ý thứ tự đỉnh quyết định chiều của $\vec N$ (quy tắc bàn tay phải): đổi thứ tự $P_2$, $P_3$ làm $\vec N$ đổi hướng, dùng để phân biệt mặt trước và mặt sau.
 
+\textbf{Vì sao cần cả hai dạng.} Dạng ba điểm là dạng lưu trữ tự nhiên của lưới tam giác (các định dạng tệp như OBJ, STL lưu đỉnh của từng tam giác). Dạng điểm và pháp tuyến, viết thành $Ax + By + Cz + D = 0$ với $D = -\vec N \cdot P_1$, thuận tiện cho các phép kiểm tra nửa không gian:
+\begin{itemize}
+    \item \emph{Khử mặt sau (back-face culling)}: dấu của $\vec N \cdot (E - P_1)$, với $E$ là vị trí mắt, cho biết đa giác hướng về phía camera hay quay lưng lại.
+    \item \emph{Xén (clipping)}: khoảng cách có dấu từ điểm $(x, y, z)$ tới một mặt của khối nhìn là $\frac{Ax + By + Cz + D}{\sqrt{A^2 + B^2 + C^2}}$, chỉ cần thế tọa độ vào phương trình mặt phẳng.
+    \item \emph{Cây BSP}: mỗi nút lưu bộ $(A, B, C, D)$ của mặt phẳng phân hoạch để xếp các đa giác về phía trước hoặc phía sau.
+\end{itemize}
+
 % =====================================================================
 \subsection{Chiếu phối cảnh quả cầu tâm \texorpdfstring{$c$}{c}, bán kính \texorpdfstring{$r$}{r}}
 \label{subsec:proj_sphere}
@@ -61,6 +68,8 @@ lấy mẫu thành lưới kinh tuyến -- vĩ tuyến (như mô hình khung dâ
     \item quả cầu tiếp xúc hoặc cắt mặt phẳng $z = -d$: ảnh là parabol hoặc hyperbol (không bị chặn) — trường hợp này phải xén (clipping) trước khi chiếu.
 \end{itemize}
 
+\textbf{Cách nhìn hình học: nón tiếp xúc.} Các tia từ tâm chiếu $C$ tiếp xúc với quả cầu tạo thành một mặt nón tròn xoay đỉnh $C$, trục là đường thẳng $Cc$, nửa góc ở đỉnh $\alpha$ với $\sin\alpha = \frac{r}{\|\vec s\|}$ (thế tia $C + t\vec e$, $\|\vec e\| = 1$, vào phương trình mặt cầu được phương trình bậc hai theo $t$; tia tiếp xúc khi phương trình có nghiệm kép, tức $(\vec e \cdot \vec s)^2 = \|\vec s\|^2 - r^2$). Ảnh của quả cầu chính là giao của mặt nón này với mặt phẳng chiếu, nên là một đường conic; phương trình~(\ref{eq:proj_sphere_conic}) là cách viết giao tuyến đó trong tọa độ $(x', y')$. Khi trục nón vuông góc với mặt phẳng chiếu (tâm cầu nằm trên trục chiếu), mặt phẳng cắt nón theo một đường tròn.
+
 \textbf{Trường hợp đặc biệt: tâm cầu trên trục chiếu} ($c_x = c_y = 0$). Phương trình~(\ref{eq:proj_sphere_conic}) trở thành $\big((c_z + d)^2 - r^2\big)(x'^2 + y'^2) = d^2 r^2$, tức \textbf{đường tròn} bán kính
 \begin{equation}
 \rho = \frac{d\,r}{\sqrt{(c_z + d)^2 - r^2}} \approx \frac{d\,r}{c_z + d} \quad \text{khi } c_z + d \gg r.
@@ -68,6 +77,12 @@ lấy mẫu thành lưới kinh tuyến -- vĩ tuyến (như mô hình khung dâ
 Bán kính ảnh tỉ lệ nghịch với khoảng cách từ tâm chiếu tới quả cầu: với $d = 3$, $r = 1$, ta có $\rho = 0{,}612$; $0{,}335$; $0{,}177$ khi $c_z = 2$; $6$; $14$ (Hình~\ref{fig:proj_sphere}, phải).
 
 \textbf{Lưu ý.} Ảnh của tâm cầu $\big(\frac{d c_x}{c_z + d}, \frac{d c_y}{c_z + d}\big)$ \emph{không} trùng với tâm của ellipse khi quả cầu lệch khỏi trục chiếu (Hình~\ref{fig:proj_sphere}, trái): phép chiếu phối cảnh không bảo toàn trung điểm. Vì vậy không thể vẽ ảnh quả cầu bằng cách chiếu tâm rồi vẽ đường tròn bán kính $\frac{d r}{c_z + d}$, trừ khi quả cầu nằm trên trục chiếu. Nhóm đã kiểm tra bằng số: các điểm tiếp xúc trên quả cầu sau khi chiếu thỏa~(\ref{eq:proj_sphere_conic}) với sai số $< 10^{-12}$.
+
+\textbf{Biến dạng ngoài trục.} Vector riêng ứng với trị riêng nhỏ hơn $(c_z + d)^2 - r^2$ là $(c_x, c_y)$, nên trục lớn của ellipse nằm theo hướng từ tâm màn hình (giao của trục chiếu với mặt phẳng chiếu) tới ảnh của quả cầu, và tỉ số hai bán trục là
+\begin{equation}
+\frac{a}{b} = \sqrt{\frac{\|\vec s\|^2 - r^2}{(c_z + d)^2 - r^2}} \ \ge 1,
+\end{equation}
+bằng $1$ khi $c_x = c_y = 0$ và tăng khi quả cầu lệch xa trục. Đây là hiện tượng biến dạng phối cảnh ngoài trục (off-axis distortion): trong game hoặc thực tế ảo dùng góc nhìn rộng, vật hình cầu ở rìa màn hình trông như quả trứng. Đây không phải lỗi cài đặt mà là tính chất của phép chiếu phối cảnh lên một mặt phẳng.
 
 \begin{figure}[ht]
 \centering
@@ -102,6 +117,8 @@ Hai tam giác có chung góc ở đỉnh $C$ (vì $C$, $A'$, $A$ thẳng hàng �
 \label{eq:proj_slide5}
 \end{equation}
 \textbf{Ghi chú:} trang 5 (và trang 9, 13) in phần tử hàng $2$, cột $3$ bằng $1$; phần tử này phải bằng $0$, nếu không $y_H = d\,y + z$ và $y' = \frac{d y + z}{z + d}$ sai. Ví dụ $d = 4$, $P(1, 2, 3)$: ma trận như in cho $y' = 1{,}571$, còn đúng phải là $y' = \frac{4 \cdot 2}{7} = 1{,}143$.
+
+\textbf{Ý nghĩa của $H$.} $H = z + d$ là hàm bậc nhất của độ sâu. Đưa độ sâu vào thành phần thứ tư giúp phép chiếu, vốn phi tuyến vì có phép chia cho $z + d$, vẫn viết được bằng một ma trận $4 \times 4$ và ghép được với các phép biến đổi khác thành một tích ma trận. Phép chia duy nhất được dồn vào bước chia phối cảnh ($x' = x_H/H, \ldots$); trên GPU, bước này được thực hiện tự động sau vertex shader, trước khi raster hóa.
 
 % =====================================================================
 \subsection{Thay đổi khi tâm chiếu là \texorpdfstring{$C$}{C} thay vì gốc \texorpdfstring{$O$}{O} (Bài giảng 11, trang 10)}
@@ -162,6 +179,56 @@ và $x' = x_H/H$, $y' = y_H/H$, $z' = z_H/H$. Gọn hơn, khối $3 \times 3$ ph
 
 \textbf{Kiểm tra.} (i) Với $C = (0, 0, -d)$, $\vec N = (0, 0, 1)$, $R_0 = O$: $d_0 = 0$, $d_1 = \vec N \cdot C = -d$, nên $d_0 - d_1 = d$. Khối $d\,\mathbf{I} + C\vec N^T$ chỉ khác $d\,\mathbf{I}$ ở phần tử hàng $3$, cột $3$: $d + c_z n_3 = d - d = 0$; cột cuối $-d_0 C = \vec 0$; hàng cuối $[0\ 0\ 1\ d]$. Ma trận~(\ref{eq:proj_general}) trở thành đúng~(\ref{eq:proj_slide5}). (ii) Nhân ba ma trận ở~(\ref{eq:proj_decomp}) cho đúng ma trận~(\ref{eq:proj_general}). Nhóm đã kiểm tra bằng số với $C$, $R_0$, $\vec N$, $P$ ngẫu nhiên: hai ma trận trùng nhau, $P'$ nằm trên mặt phẳng ($\vec N \cdot (P' - R_0) = 0$) và thẳng hàng với $C$, $P$. Hàm \texttt{per\_matrix(C, R0, N)} trong tệp mã cài đặt đúng ma trận~(\ref{eq:proj_general}).
 
+\textbf{Trường hợp riêng: mặt phẳng chiếu $z = z_p$, tâm chiếu $C(c_x, c_y, c_z)$ bất kỳ.} Thay $\vec N = (0, 0, 1)$, $R_0 = (0, 0, z_p)$ vào~(\ref{eq:proj_general}): $d_0 = z_p$, $d_1 = c_z$, $d = z_p - c_z$, ta được
+\begin{equation}
+\begin{bmatrix}
+z_p - c_z & 0 & c_x & -c_x z_p \\
+0 & z_p - c_z & c_y & -c_y z_p \\
+0 & 0 & z_p & -c_z z_p \\
+0 & 0 & 1 & -c_z
+\end{bmatrix},
+\end{equation}
+tức là
+\[
+x' = \frac{(z_p - c_z)\,x + c_x(z - z_p)}{z - c_z}, \qquad
+y' = \frac{(z_p - c_z)\,y + c_y(z - z_p)}{z - c_z}, \qquad z' = z_p,
+\]
+trùng với kết quả tính trực tiếp từ tham số tia $C + t(P - C)$ cắt mặt phẳng $z = z_p$ tại $t = \frac{z_p - c_z}{z - c_z}$.
+
+\textbf{Các cấu hình thường gặp.} Ba cấu hình dưới đây đều là trường hợp riêng của~(\ref{eq:proj_general}) và hay gặp trong giáo trình~\citep{hearn2004computer,foley1996computer}:
+\begin{itemize}
+    \item \emph{Tâm chiếu $C(0, 0, -d)$, mặt phẳng $z = 0$}: ma trận~(\ref{eq:proj_slide5}).
+    \item \emph{Tâm chiếu tại gốc $O$, mặt phẳng $z = d$} (camera đặt tại gốc, cách dùng trong không gian mắt của đồ họa hiện đại): hàng cuối là $[0\ 0\ \frac{1}{d}\ 0]$, ba hàng trên là ma trận đơn vị, nên $H = \frac{z}{d}$, $x' = \frac{d\,x}{z}$, $y' = \frac{d\,y}{z}$, $z' = d$.
+    \item \emph{Điểm tham chiếu chiếu $(0, 0, z_{\text{prp}})$, mặt phẳng $z = z_p$} (quy ước PHIGS trong giáo trình Hearn--Baker): với $d_p = z_{\text{prp}} - z_p$,
+    \[
+    \begin{bmatrix}
+    1 & 0 & 0 & 0 \\
+    0 & 1 & 0 & 0 \\
+    0 & 0 & -\frac{z_p}{d_p} & \frac{z_p z_{\text{prp}}}{d_p} \\
+    0 & 0 & -\frac{1}{d_p} & \frac{z_{\text{prp}}}{d_p}
+    \end{bmatrix}, \qquad x' = x\,\frac{d_p}{z_{\text{prp}} - z}, \quad y' = y\,\frac{d_p}{z_{\text{prp}} - z}, \quad z' = z_p.
+    \]
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Ba cấu hình chiếu phối cảnh thường gặp}
+\label{tab:proj_configs}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{|l|l|l|X|}
+\hline
+\textbf{Cấu hình} & \textbf{Tâm chiếu} & \textbf{Mặt phẳng chiếu} & \textbf{Tọa độ chiếu $(x', y')$} \\
+\hline
+Bài giảng 11, trang 4 & $C(0, 0, -d)$ & $z = 0$ & $x' = \frac{dx}{z + d}$, $y' = \frac{dy}{z + d}$ \\
+\hline
+Camera tại gốc & $O(0, 0, 0)$ & $z = d$ & $x' = \frac{dx}{z}$, $y' = \frac{dy}{z}$ \\
+\hline
+PHIGS (Hearn--Baker) & $(0, 0, z_{\text{prp}})$ & $z = z_p$ & $x' = \frac{x(z_{\text{prp}} - z_p)}{z_{\text{prp}} - z}$, $y' = \frac{y(z_{\text{prp}} - z_p)}{z_{\text{prp}} - z}$ \\
+\hline
+\end{tabularx}
+\end{table}
+
 % =====================================================================
 \subsection{Phép chiếu khi camera nhìn theo hướng bất kỳ vào đối tượng 3D}
 \label{subsec:proj_camera}
@@ -187,6 +254,27 @@ và $x' = x_H/H$, $y' = y_H/H$, $z' = z_H/H$. Gọn hơn, khối $3 \times 3$ ph
 Bộ ba $(\vec u, \vec v, -\vec w)$ là hệ trục của camera; chiếu theo cách trên tương đương với việc \emph{đổi hệ trục} (tịnh tiến $E$ về gốc rồi quay để $\vec w$ trùng $Oz$, giống ma trận $A(\vec N)$ ở Mục~\ref{subsec:proj_slide24}) rồi áp dụng phép chiếu chuẩn ở trang 4. Đây chính là cách hàm \texttt{lookAt} của OpenGL kết hợp với ma trận chiếu phối cảnh.
 
 \textbf{Điều kiện và trường hợp đặc biệt.} $\vec{up}$ không được cùng phương với $\vec w$ (khi nhìn thẳng từ trên xuống phải đổi $\vec{up}$, ví dụ thành $(0, 1, 0)$). Chỉ những điểm nằm trước mắt ($\vec w \cdot (P - E) > 0$) mới được chiếu; điểm phía sau mắt cho $H < 0$ và phải bị loại bằng xén (clipping) trước khi chiếu.
+
+\textbf{Dạng ma trận như trong pipeline OpenGL.} Đổi hệ trục thế giới sang hệ trục camera là tịnh tiến $E$ về gốc rồi quay sao cho ba trục trùng $(\vec u, \vec v, -\vec w)$; camera khi đó nhìn theo trục $-z$:
+\begin{equation}
+\mathbf{M}_{\text{view}} = \begin{bmatrix}
+u_x & u_y & u_z & -\vec u \cdot E \\
+v_x & v_y & v_z & -\vec v \cdot E \\
+-w_x & -w_y & -w_z & \vec w \cdot E \\
+0 & 0 & 0 & 1
+\end{bmatrix}.
+\end{equation}
+Thay vì chiếu lên một mặt phẳng, OpenGL dùng ma trận chiếu phối cảnh biến khối chóp cụt nhìn (góc nhìn dọc $\text{fov}_y$, tỉ lệ khung hình $a = w/h$, mặt cắt gần $z = -n$, mặt cắt xa $z = -f$, $0 < n < f$) thành khối lập phương $[-1, 1]^3$:
+\begin{equation}
+\mathbf{M}_{\text{proj}} = \begin{bmatrix}
+\frac{1}{a\tan(\text{fov}_y/2)} & 0 & 0 & 0 \\
+0 & \frac{1}{\tan(\text{fov}_y/2)} & 0 & 0 \\
+0 & 0 & -\frac{f + n}{f - n} & -\frac{2fn}{f - n} \\
+0 & 0 & -1 & 0
+\end{bmatrix},
+\label{eq:proj_opengl}
+\end{equation}
+và mỗi đỉnh đi qua $\mathbf{P}_{\text{clip}} = \mathbf{M}_{\text{proj}}\,\mathbf{M}_{\text{view}}\,\mathbf{M}_{\text{model}}\,\mathbf{P}$, rồi GPU chia cho $w_{\text{clip}}$ để được tọa độ chuẩn hóa (NDC), xén và ánh xạ khung nhìn. Hàng cuối $[0\ 0\ {-1}\ 0]$ cho $w_{\text{clip}} = -z_{\text{eye}}$: đây đúng là thành phần $H$ của phép chiếu phối cảnh ở trên. Khác biệt là $\mathbf{M}_{\text{proj}}$ giữ lại độ sâu thay vì cho $z' = $ hằng số (xem Mục~\ref{subsec:proj_why_3d}).
 
 \textbf{Chương trình} (Python, NumPy; tệp \texttt{DHMT/code/d8\_projection.py}):
 \begin{verbatim}
@@ -245,13 +333,18 @@ for e in edges:
 
 \textbf{1. ``Ba chiều'' nói về mô hình, không nói về thiết bị hiển thị.} Đối tượng được lưu trữ và xử lý bằng tọa độ 3 chiều đầy đủ: bảng đỉnh $(x, y, z)$, cạnh, mặt, pháp tuyến (Bài giảng 10). Mọi phép toán — biến đổi hình học 3D (Tuần 6), tính va chạm, chiếu sáng, khử mặt khuất — đều làm trên mô hình 3D. Phép chiếu chỉ là bước \emph{cuối cùng} để đưa mô hình lên màn hình, vốn chỉ có hai chiều. Từ cùng một mô hình có thể tạo ra \emph{vô số} ảnh 2D khác nhau theo mọi hướng nhìn (Hình~\ref{fig:proj_lookat}); một ảnh 2D thật (ảnh chụp) thì không làm được điều đó.
 
-\textbf{2. Thông tin độ sâu không thật sự bị vứt bỏ.} Ma trận ở trang 5 cho $z' = 0$, nhưng trong hệ thống đồ họa thực tế, giá trị độ sâu được giữ lại (ví dụ $z' = \frac{d_0 z}{\vec N \cdot P}$ ở trang 8, hay vùng đệm độ sâu z-buffer) để quyết định mặt nào che mặt nào (Bài giảng 12: khử mặt khuất).
+\textbf{2. Thông tin độ sâu không thật sự bị vứt bỏ.} Ma trận ở trang 5 cho $z' = 0$, nhưng trong hệ thống đồ họa thực tế, giá trị độ sâu được giữ lại (ví dụ $z' = \frac{d_0 z}{\vec N \cdot P}$ ở trang 8, hay vùng đệm độ sâu z-buffer) để quyết định mặt nào che mặt nào (Bài giảng 12: khử mặt khuất). Với ma trận~(\ref{eq:proj_opengl}),
+\begin{equation}
+z_{\text{ndc}} = \frac{z_{\text{clip}}}{w_{\text{clip}}} = \frac{f + n}{f - n} + \frac{2fn}{(f - n)\,z_{\text{eye}}},
+\end{equation}
+cho $z_{\text{ndc}} = -1$ ở mặt cắt gần ($z_{\text{eye}} = -n$) và $z_{\text{ndc}} = 1$ ở mặt cắt xa ($z_{\text{eye}} = -f$). Hàm này đơn điệu nên thứ tự trước--sau được giữ nguyên: vật gần hơn có $z_{\text{ndc}}$ nhỏ hơn. Ngoài ra $z_{\text{ndc}}$ là hàm bậc nhất của $1/z_{\text{eye}}$, và $1/z_{\text{eye}}$ biến thiên tuyến tính theo tọa độ màn hình trên mỗi tam giác, nên bộ raster hóa nội suy được độ sâu từng điểm ảnh bằng phép cộng gia số. Độ sâu này được dùng cho khử mặt khuất, đổ bóng bằng bản đồ độ sâu (shadow mapping) và hiệu ứng sương mù theo khoảng cách.
 
 \textbf{3. Ảnh chiếu chứa các dấu hiệu chiều sâu.} Bản thân mắt người cũng chỉ thu nhận ảnh 2D trên võng mạc, và não tái tạo cảm giác 3 chiều từ các dấu hiệu chiều sâu (depth cues). Đồ họa 3D tạo ra đúng các dấu hiệu đó:
 \begin{itemize}
     \item \emph{phối cảnh}: vật xa nhỏ hơn, các đường song song hội tụ về điểm tụ (Mục~\ref{subsec:proj_size_parallel});
     \item \emph{che khuất}: vật gần che vật xa (khử mặt khuất);
     \item \emph{chiếu sáng và đổ bóng}: độ sáng phụ thuộc pháp tuyến bề mặt và hướng nguồn sáng, cho biết hình dạng cong lồi lõm;
+    \item \emph{gradient kết cấu}: các chi tiết bề mặt lặp lại (gạch, vân gỗ) trông dày và nhỏ dần theo độ sâu;
     \item \emph{thị sai chuyển động}: khi camera di chuyển, vật gần dịch chuyển trên màn hình nhanh hơn vật xa;
     \item \emph{thị giác hai mắt}: tạo hai ảnh chiếu từ hai tâm chiếu cách nhau khoảng cách hai mắt cho kính thực tế ảo (VR) và màn hình 3D, não ghép lại thành cảm giác nổi thật sự.
 \end{itemize}
@@ -283,6 +376,33 @@ Giới hạn chỉ phụ thuộc hướng $\vec u$, không phụ thuộc $P_0$: 
 P' = \Big(\mathbf{I} - \frac{\vec V \vec N^T}{\vec N \cdot \vec V}\Big)P + \frac{\vec N \cdot R_0}{\vec N \cdot \vec V}\vec V = \mathbf{M}P + \vec b,
 \end{equation}
 một phép biến đổi \emph{affine} (trang 17--19: hàng cuối của ma trận là $[0\ 0\ 0\ 1]$, nên $H = 1$, không có phép chia). Ảnh của đường thẳng $P_0 + t\vec u$ là $(\mathbf{M}P_0 + \vec b) + t\,\mathbf{M}\vec u$: một đường thẳng có hướng $\mathbf{M}\vec u$ \emph{chỉ phụ thuộc $\vec u$}. Hai đường song song (cùng $\vec u$) có ảnh cùng hướng $\mathbf{M}\vec u$, nên vẫn song song (hoặc trùng nhau; hoặc cùng suy biến thành điểm nếu $\vec u \parallel \vec V$). Hơn nữa, tỉ số độ dài trên cùng một hướng được bảo toàn, nên kích thước ảnh không phụ thuộc khoảng cách tới mặt phẳng chiếu (Hình~\ref{fig:proj_per_par}, phải). Về hình học: các tia chiếu đều song song với $\vec V$ (tâm chiếu ở vô cực), nên không có sự hội tụ nào để thu nhỏ vật ở xa. Tính chất này làm phép chiếu song song được dùng trong bản vẽ kỹ thuật: đo được kích thước thật trên bản vẽ.
+
+Bảng~\ref{tab:proj_per_vs_par} tóm tắt khác biệt giữa hai loại phép chiếu.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{So sánh phép chiếu phối cảnh và phép chiếu song song}
+\label{tab:proj_per_vs_par}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{|p{3.2cm}|X|X|}
+\hline
+\textbf{Đặc tính} & \textbf{Phối cảnh} & \textbf{Song song} \\
+\hline
+Tâm chiếu & Ở khoảng cách hữu hạn & Ở vô cực \\
+\hline
+Tia chiếu & Hội tụ tại tâm chiếu & Song song với nhau (cùng hướng $\vec V$) \\
+\hline
+Kích thước ảnh & Tỉ lệ nghịch với khoảng cách ($\frac{d}{z + d}$) & Không phụ thuộc khoảng cách \\
+\hline
+Đường song song & Hội tụ về điểm tụ (trừ khi song song với mặt phẳng chiếu) & Vẫn song song \\
+\hline
+Loại phép biến đổi & Xạ ảnh (có phép chia, $H$ phụ thuộc $P$) & Affine ($H = 1$) \\
+\hline
+Ứng dụng & Hình ảnh giống mắt người: game, phim, thực tế ảo & Đo được kích thước: bản vẽ kỹ thuật, CAD \\
+\hline
+\end{tabularx}
+\end{table}
 
 \begin{figure}[ht]
 \centering
