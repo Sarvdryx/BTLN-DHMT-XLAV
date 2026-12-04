@@ -18,8 +18,6 @@ Buổi học tuần 9 gồm hai phần tách biệt. \textbf{Phần A} nhận x�
     \item \textbf{Trình bày và minh họa.} Mỗi khái niệm có hình minh họa; mạch logic giữa các phần liền lạc.
 \end{enumerate}
 
-\textbf{Tình trạng tệp slide.} Thư mục slide seminar Chương~1--2 có tệp của các nhóm 1.1, 1.2, 2.1, 2.2, 2.3, 2.4, 3.1 và một tệp không ghi mã nhóm (\texttt{ĐHMT.pdf}, đề tài ``Xây ứng dụng tạo hoạt cảnh 2D''). Tệp này là slide của nhóm 1.4. Nhóm 1.3 không có tệp slide. Các nhóm 2.3, 2.4, 3.1 đã nộp slide nhưng chưa trình bày, nên chưa nhận xét ở tuần này.
-
 % ---------------------------------------------------------------------
 \subsection{Nhận xét nhóm 1.1 (GeminiGPT) -- Ứng dụng 2D dựa vào SharpGL hỗ trợ thiết kế nội thất}
 \label{subsec:w9_g11}
@@ -118,31 +116,6 @@ NURBS & Điểm điều khiển, trọng số, bậc, vector nút & Chỉnh cụ
     \item \textbf{TC5 -- Căn cứ.} Nhóm đã tự chỉ ra nhược điểm chi phí tỉ lệ với số tia $\times$ số khối của Roth; nên nói trước cách giảm (khối bao, chỉ bắn tia trong vùng chiếu của khối bao) để chứng minh tính khả thi.
     \item \textbf{TC6 -- Trình bày.} Tốt.
 \end{itemize}
-
-% ---------------------------------------------------------------------
-\subsection{Tổng hợp nhận xét theo khung chung}
-\label{subsec:w9_summary}
-
-Bảng~\ref{tab:w9_summary} tóm tắt mức đáp ứng của từng nhóm theo sáu tiêu chí (đánh giá của nhóm em dựa trên phần trình bày và nội dung slide).
-
-\begin{table}[H]
-\centering
-\caption{Mức đáp ứng sáu tiêu chí. \checkmark: đạt; $\triangle$: có nhưng cần bổ sung; $\times$: thiếu}
-\label{tab:w9_summary}
-\begin{tabular}{|l|c|c|c|c|c|c|}
-\hline
-\textbf{Nhóm} & \textbf{TC1} & \textbf{TC2} & \textbf{TC3} & \textbf{TC4} & \textbf{TC5} & \textbf{TC6} \\
-\hline
-1.1 -- Nội thất 2D (SharpGL) & $\triangle$ & $\triangle$ & $\triangle$ & $\triangle$ & $\triangle$ & \checkmark \\
-1.2 -- EduViz2D (WebGL) & $\times$ & $\triangle$ & $\times$ & $\triangle$ & $\triangle$ & $\triangle$ \\
-1.4 -- Hoạt cảnh 2D (SFML) & $\times$ & $\triangle$ & $\times$ & $\times$ & $\triangle$ & $\triangle$ \\
-2.1 -- Mặt 3D (SharpGL) & $\triangle$ & $\triangle$ & $\triangle$ & $\times$ & $\times$ & $\times$ \\
-2.2 -- Khối đặc CSG (OpenGL) & $\triangle$ & \checkmark & $\triangle$ & \checkmark & $\triangle$ & \checkmark \\
-\hline
-\end{tabular}
-\end{table}
-
-Hai thiếu sót gặp ở nhiều nhóm nhất là: (1) chưa đặt framework của đề tài vào pipeline hiển thị của nền tảng (TC3), và (2) chưa giới hạn rõ phạm vi, đối tượng phục vụ (TC1). Câu hỏi B.1--B.3 dưới đây trả lời trực tiếp cho thiếu sót thứ nhất.
 
 % =====================================================================
 \subsection{Phần B -- Câu 1: Đồ họa trên desktop, web và mobile khác nhau ở những điểm nào}

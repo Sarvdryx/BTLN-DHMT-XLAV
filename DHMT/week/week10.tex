@@ -1,14 +1,36 @@
-\section{Tuần 10: Truy vấn Hình ảnh \& Học Biểu diễn Đặc trưng (Image Retrieval)}
+\section{Tuần 10: Seminar Chương 1--2 (tiếp theo) -- Nhận xét các nhóm}
 \label{sec:week10}
 
-\subsection{Tổng quan nội dung Tuần 10}
-Phần này dành cho bài toán tìm kiếm hình ảnh dựa trên nội dung (CBIR - Content-Based Image Retrieval) và Metric Learning.
+Tuần 10 tiếp tục nhận xét các nhóm trình bày seminar Chương~1 (Giới thiệu) và Chương~2 (Các công trình liên quan). Các nhóm được xét theo cùng sáu tiêu chí TC1--TC6 đã nêu ở mục~\ref{subsec:w9_frame}: (TC1) bối cảnh, phạm vi và đối tượng phục vụ; (TC2) phát biểu bài toán; (TC3) framework và vị trí trong pipeline đồ họa; (TC4) khảo sát công trình liên quan; (TC5) căn cứ và tính khả thi; (TC6) trình bày và minh họa.
+
+\textbf{Tình trạng tệp slide.} Trong thư mục slide seminar Chương~1--2, tuần này có slide của nhóm 2.3 (mô hình chiếu sáng và kết xuất) và nhóm 2.4 (tái tạo lưới 3D từ đám mây điểm). Hai nhóm trình bày đề tài ``làm đẹp bản vẽ tay'' và ``tăng cường thực tế trong bảo tàng'' không có tệp slide trong thư mục nên chưa nhận xét ở đây.
+
+% ---------------------------------------------------------------------
+\subsection{Nhận xét nhóm 2.3 (ROS) -- Ứng dụng 3D dựa vào mô hình chiếu sáng và kết xuất đối tượng}
+\label{subsec:w10_g23}
+
+\textbf{Điểm đạt.} Tách rõ \emph{mô hình chiếu sáng} (công thức tô màu một điểm) với \emph{quy trình kết xuất} (dây chuyền cho cả ảnh); phát biểu bài toán dạng $I = R(G, M, L, C; \Theta)$; framework bảy khối có ẩn số cho từng khối; tiêu chí đánh giá rõ (đúng: PSNR, SSIM; nhanh: ms mỗi khung; mượt: độ dao động thời gian khung); tiến trình bảy giai đoạn có ghi ``còn thiếu'' ở mỗi giai đoạn; phân vai trò từng hướng với đồ án (lõi, đối chiếu, mở rộng, tham khảo); dẫn đến trang cụ thể của các tài liệu được cung cấp.
 
 \begin{itemize}
-    \item Metric Learning: Contrastive Loss, Triplet Loss, ArcFace.
-    \item Đánh chỉ mục và tìm kiếm láng giềng gần nhất: Approximate Nearest Neighbors (ANN), FAISS.
-    \item Ứng dụng trong nhận diện khuôn mặt và nhận diện người qua camera (Person Re-Identification).
+    \item \textbf{TC1 -- Phạm vi.} Ứng dụng nêu ba đối tượng phục vụ (học tập, trực quan hóa sản phẩm, phát triển nội dung); nên chọn một để quyết định mức chất lượng và các tham số cho người dùng chỉnh.
+    \item \textbf{TC2 -- Phát biểu bài toán.} Ba loại đèn (omni, spot, directional) mới được giới thiệu bằng lời và hình ví dụ. Người nghe sẽ dễ hình dung hơn nếu mỗi loại đèn có kèm biểu thức toán ngắn gọn: hướng ánh sáng tới tính thế nào, cường độ giảm theo khoảng cách ra sao, và với đèn rọi thì độ sáng giảm dần về mép nón theo công thức nào. Có biểu thức thì mới biết đưa vào chương trình như thế nào.
+    \item \textbf{TC3 -- Framework.} Phần công thức cần được nhấn mạnh hơn, để người nghe thấy được: với loại đèn này, vật liệu này thì ra đúng màu của điểm ảnh này. Hiện bài trình bày chưa nối được nguồn sáng với vật nhận ánh sáng, vì tại bề mặt còn thiếu ba đại lượng là pháp tuyến $\mathbf N$, hướng tới nguồn sáng $\mathbf L$ và hướng nhìn $\mathbf V$. Ba vector này là cầu nối: đèn quyết định $\mathbf L$, hình dạng vật quyết định $\mathbf N$, camera quyết định $\mathbf V$, còn vật liệu chỉ quyết định bề mặt hắt lại bao nhiêu. Bản slide nộp lên đã có thêm phần vật liệu và một ví dụ tính màu một điểm ảnh (trang 23--29), nhưng vẫn chưa nói $\mathbf N$, $\mathbf V$ lấy từ đâu.
+    \item \textbf{TC4 -- Khảo sát.} Tiến trình phát triển và cách phân vai trò từng hướng rõ ràng. Tuy nhiên PBR được chọn làm hướng cài đặt chính nhưng chỉ được giới thiệu định tính (ba thành phần $D$, $F$, $G$ bằng lời), chưa thấy công thức để so với Blinn--Phong là khác nhau ở chỗ nào.
+    \item \textbf{TC5 -- Căn cứ.} Nhóm giải thích được vì sao không lập bảng so tốc độ giữa các bài báo (đo trên máy và cảnh khác nhau) và cam kết tự đo trên cùng máy; đây là cách làm đúng.
+    \item \textbf{TC6 -- Trình bày.} Hình tự vẽ, minh họa đúng ý (cùng vật đổi vật liệu, cùng vật đổi màu đèn). Có phụ lục từ viết tắt.
 \end{itemize}
 
-\subsection{Câu hỏi \& Bài tập}
-\textit{(Nội dung câu hỏi và bài giải chi tiết sẽ được cập nhật tại đây)}
+% ---------------------------------------------------------------------
+\subsection{Nhận xét nhóm 2.4 (Pixel CUDA) -- Ứng dụng tái tạo đối tượng 3D từ đám mây điểm dựa vào PCL, Marching Cubes và MeshAnything}
+\label{subsec:w10_g24}
+
+\textbf{Điểm đạt.} Input/Output cụ thể (PLY/PCD vào; lưới OBJ/PLY/STL ra); framework năm công đoạn (nhập, tiền xử lý, tái tạo, hiển thị và đánh giá, xuất); có so sánh desktop, web, mobile và phân tách lõi xử lý -- giao diện -- kết xuất; bảng so sánh Marching Cubes với MeshAnything V2 theo tám tiêu chí, có nêu đánh đổi.
+
+\begin{itemize}
+    \item \textbf{TC1 -- Phạm vi.} Bối cảnh nêu nhiều lĩnh vực (nội thất, mô phỏng, game) nhưng chưa chọn loại dữ liệu cụ thể (quét vật nhỏ, quét phòng, LiDAR ngoài trời); mỗi loại có mật độ và nhiễu rất khác nhau, quyết định cách tiền xử lý.
+    \item \textbf{TC2 -- Phát biểu bài toán.} Output ghi ``các chỉ số đánh giá'' nhưng chưa nêu chỉ số nào. Có thể dùng khoảng cách Chamfer giữa đám mây điểm gốc và các điểm lấy mẫu trên lưới, số mặt tam giác, tỉ lệ lưới kín (watertight), và thời gian chạy.
+    \item \textbf{TC3 -- Framework.} Công đoạn quan trọng nhất bị lướt qua: Marching Cubes không làm việc trực tiếp trên đám mây điểm mà trên một \emph{trường vô hướng}. Phải dựng trường đó trước: ước lượng pháp tuyến và định hướng pháp tuyến nhất quán, rồi tính hàm khoảng cách có dấu $f(\mathbf x)$ (ví dụ theo Hoppe: khoảng cách có dấu tới mặt phẳng tiếp xúc của điểm gần nhất, $f(\mathbf x) = \mathbf n_i \cdot (\mathbf x - \mathbf p_i)$), lấy mẫu $f$ trên lưới voxel, và chỉ sau đó mới trích mặt $f = 0$. Ẩn số của từng công đoạn (bán kính lân cận khi tính pháp tuyến, độ phân giải lưới voxel) cũng chưa được nêu.
+    \item \textbf{TC4 -- Khảo sát.} Phân chia ba hướng (hình học tường minh, hàm ẩn và đẳng trị, học sâu sinh lưới) hợp lý và tiến trình 1987--2025 có các mốc chính. Bảng so sánh chỉ có hai đại diện, chưa có đại diện cho hướng tường minh (Ball-Pivoting, Greedy Projection Triangulation đều có sẵn trong PCL), và chưa có số liệu (thời gian, số mặt) cho dòng nào. Mục 2.2 bị thiếu (đánh số nhảy từ 2.1 sang 2.3).
+    \item \textbf{TC5 -- Căn cứ.} Cần phân định thư viện có gì và nhóm tự làm gì: PCL đã có sẵn ước lượng pháp tuyến, \texttt{MarchingCubesHoppe}, \texttt{MarchingCubesRBF} và tái tạo Poisson; MeshAnything V2 đã có mã nguồn công bố. Phần đóng góp riêng của nhóm (môi trường tích hợp và so sánh trực quan) cần nói rõ hơn.
+    \item \textbf{TC6 -- Trình bày.} Dùng hình không đúng ý nghĩa, đặc biệt ở slide ba hướng tiếp cận: hình cho ``hình học tường minh'', ``hàm ẩn và đẳng trị'', ``học sâu sinh lưới'' chỉ là hình trang trí, không cho thấy cơ chế của từng hướng. Hình nên thể hiện đúng cơ chế: (i) hướng tường minh: các tam giác nối trực tiếp các điểm gốc, ví dụ một quả cầu lăn qua ba điểm (Ball-Pivoting); (ii) hướng hàm ẩn: lưới voxel tô màu theo dấu của $f$ và mặt $f = 0$ cắt qua các cạnh voxel (một vài trong 15 trường hợp của Marching Cubes); (iii) hướng học sâu: chuỗi token mặt tam giác được sinh lần lượt thành lưới. Các hình ảnh đầu bức tượng, ngôi nhà ở mục 1.2 và 1.4 cũng chỉ mang tính trang trí.
+\end{itemize}
