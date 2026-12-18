@@ -1,15 +1,145 @@
-\section{Tuần 11: Mô hình Sinh Thị giác (Generative Models: GAN, VAE, Diffusion)}
+\section{Tuần 11: Sinh đối tượng 3D từ câu mô tả, trường bức xạ thần kinh và 3D Gaussian Splatting}
 \label{sec:week11}
 
-\subsection{Tổng quan nội dung Tuần 11}
-Phần này dành cho các mô hình sinh hình ảnh và video hiện đại (Generative AI for Computer Vision).
+% =====================================================================
+\subsection{Câu 1: Quy trình học và suy diễn từ câu mô tả ra đối tượng 3D}
+\label{subsec:w11_text3d}
 
+\textit{Câu hỏi: Trình bày quy trình học và suy diễn từ câu mô tả ra 3D.}
+
+Có hai cách để đi từ câu mô tả $y$ tới một đối tượng 3D. Cách thứ nhất là học một mô hình sinh 3D trực tiếp từ dữ liệu 3D, đại diện là TRELLIS~\citep{xiang2025structured}, phương pháp mà đồ án 4.1 và 4.2 dựa vào. Cách thứ hai không học từ dữ liệu 3D mà tối ưu một biểu diễn 3D cho riêng từng câu, mượn tri thức của mô hình sinh ảnh 2D, đại diện là DreamFusion~\citep{poole2023dreamfusion}.
+
+\paragraph{Biểu diễn trung gian: latent có cấu trúc (SLAT).} TRELLIS không sinh thẳng lưới tam giác hay đám mây điểm mà sinh một biểu diễn ẩn đặt trên lưới voxel $64^3$:
+\begin{equation}
+  \boldsymbol z = \{(\boldsymbol z_i, \boldsymbol p_i)\}_{i=1}^{L}, \qquad \boldsymbol p_i \in \{0, \dots, 63\}^3,
+  \label{eq:w11_slat}
+\end{equation}
+trong đó $\boldsymbol p_i$ là vị trí của các voxel \emph{hoạt động}, tức voxel cắt bề mặt đối tượng (trung bình khoảng $L \approx 20.000$ voxel), còn $\boldsymbol z_i$ là vectơ latent cục bộ mô tả hình dạng và màu sắc quanh voxel đó~\citep{xiang2025structured}. Vị trí $\boldsymbol p_i$ cho cấu trúc thô, còn $\boldsymbol z_i$ cho chi tiết. Từ cùng một SLAT, các bộ giải mã khác nhau xuất ra 3D Gaussian, trường bức xạ hoặc lưới tam giác.
+
+\paragraph{Bước học.} Bước học gồm ba việc, làm một lần trên tập khoảng 500.000 mẫu 3D lấy từ Objaverse-XL, ABO, 3D-FUTURE và HSSD~\citep{xiang2025structured}.
+\begin{enumerate}
+  \item \textbf{Chuẩn bị dữ liệu.} Mỗi mẫu được kết xuất thành 150 ảnh từ các góc nhìn ngẫu nhiên trên một mặt cầu. Bộ mã hóa ảnh DINOv2~\citep{oquab2024dinov2} trích bản đồ đặc trưng của từng ảnh; mỗi voxel hoạt động được chiếu vào các ảnh và lấy trung bình các đặc trưng tại vị trí chiếu, cho ra đặc trưng $\boldsymbol f_i$. Câu mô tả của mẫu do GPT-4o viết từ ảnh kết xuất. Như vậy dữ liệu học là các cặp (câu mô tả, mẫu 3D), trong đó câu do máy viết.
+  \item \textbf{Học bộ tự mã hóa (VAE).} Một bộ mã hóa Transformer thưa nén $\{\boldsymbol f_i\}$ thành $\{\boldsymbol z_i\}$; bộ giải mã đưa $\boldsymbol z$ về 3D Gaussian (hoặc trường bức xạ, lưới tam giác). Hàm mất mát so ảnh kết xuất của đầu ra giải mã với ảnh thật bằng L1, D-SSIM và LPIPS, cộng số hạng KL trên $\boldsymbol z_i$. Một VAE thứ hai, dùng tích chập 3D, nén lưới chiếm chỗ nhị phân $O \in \{0,1\}^{64^3}$ thành lưới đặc trưng thô $\boldsymbol S$.
+  \item \textbf{Học hai mô hình sinh.} Mô hình $G_S$ học sinh $\boldsymbol S$ (tức vị trí các voxel hoạt động) và mô hình $G_L$ học sinh các latent $\boldsymbol z_i$ khi đã biết vị trí. Cả hai là Transformer theo luồng chỉnh thẳng (rectified flow). Gọi $\boldsymbol x_0$ là latent của dữ liệu thật và $\boldsymbol\varepsilon \sim \mathcal N(0, I)$; đường nối thẳng giữa chúng là $\boldsymbol x(t) = (1 - t)\boldsymbol x_0 + t\boldsymbol\varepsilon$, $t \in [0, 1]$, và mạng $\boldsymbol v_\theta$ học vận tốc dọc đường đó bằng hàm mất mát khớp luồng có điều kiện~\citep{lipman2023flow, xiang2025structured}:
+  \begin{equation}
+    \mathcal L_{\mathrm{CFM}}(\theta) = \mathbb E_{t, \boldsymbol x_0, \boldsymbol\varepsilon} \big\lVert \boldsymbol v_\theta(\boldsymbol x(t), t, \boldsymbol c) - (\boldsymbol\varepsilon - \boldsymbol x_0) \big\rVert_2^2 .
+    \label{eq:w11_cfm}
+  \end{equation}
+  Điều kiện $\boldsymbol c$ là đặc trưng câu mô tả do bộ mã hóa văn bản CLIP~\citep{radford2021learning} tạo ra, đưa vào mạng qua cơ chế chú ý chéo. Trong lúc học, $\boldsymbol c$ bị bỏ ngẫu nhiên với xác suất $0{,}1$ để dùng được hướng dẫn không cần bộ phân loại khi suy diễn.
+\end{enumerate}
+Sau bước học, mọi trọng số (hai VAE, các bộ giải mã, $G_S$, $G_L$, CLIP) đều cố định.
+
+\paragraph{Bước suy diễn.} Với một câu $y$ mới, không có tối ưu nào:
+\begin{enumerate}
+  \item Mã hóa $y$ bằng CLIP thành $\boldsymbol c$.
+  \item Lấy mẫu nhiễu $\boldsymbol\varepsilon$, rồi đi ngược từ $t = 1$ về $t = 0$ theo vận tốc $G_S$ dự đoán, khoảng 50 bước, với hệ số hướng dẫn 3~\citep{xiang2025structured}; giải mã kết quả thành lưới chiếm chỗ và lấy ra các vị trí $\boldsymbol p_i$.
+  \item Với các vị trí đó, lấy mẫu các latent $\boldsymbol z_i$ bằng $G_L$ theo cùng cách.
+  \item Đưa SLAT qua bộ giải mã cần dùng: 3D Gaussian để hiển thị, hoặc lưới tam giác để xuất tệp (ví dụ GLB) cho phần mềm thiết kế.
+\end{enumerate}
+Cả quá trình mất khoảng 10 giây cho một đối tượng~\citep{xiang2025structured}. Dữ liệu đi qua các bước là: chuỗi ký tự $\to$ vectơ đặc trưng CLIP $\to$ lưới đặc trưng thô $\to$ tập voxel hoạt động $\to$ SLAT $\to$ Gaussian hoặc lưới tam giác. Nhóm tác giả cũng lưu ý mô hình theo văn bản kém chi tiết hơn mô hình theo ảnh do dữ liệu câu mô tả hạn chế, và khuyên sinh ảnh từ câu trước rồi dùng bản TRELLIS nhận ảnh~\citep{xiang2025structured}.
+
+\paragraph{Đối chiếu với cách tối ưu theo từng câu.} DreamFusion không có bước học nào trên dữ liệu 3D. Với mỗi câu, nó khởi tạo một trường bức xạ (Câu~2) rồi tối ưu tham số của trường sao cho ảnh kết xuất từ các góc nhìn ngẫu nhiên được một mô hình khuếch tán ảnh 2D đã học sẵn coi là hợp với câu, qua hàm mất mát chưng cất điểm số (SDS)~\citep{poole2023dreamfusion}. Như vậy ``học'' ở đây chỉ là tối ưu cho riêng một đối tượng và phải làm lại từ đầu với câu khác, nên mỗi đối tượng mất hàng chục phút đến hàng giờ, so với khoảng 10 giây của TRELLIS. Đổi lại, cách này không cần dữ liệu 3D và không bị giới hạn bởi những gì có trong tập dữ liệu.
+
+% =====================================================================
+\subsection{Câu 2: Kết xuất ảnh ở góc nhìn bất kỳ bằng trường bức xạ thần kinh}
+\label{subsec:w11_nerf}
+
+\textit{Câu hỏi: Trình bày quy trình kết xuất ảnh ở một view bất kỳ ở trường bức xạ thần kinh.}
+
+\paragraph{Biểu diễn.} Trường bức xạ thần kinh (NeRF) biểu diễn một cảnh bằng một mạng perceptron nhiều lớp~\citep{mildenhall2020nerf}:
+\begin{equation}
+  F_\Theta : (\boldsymbol x, \boldsymbol d) \mapsto (\boldsymbol c, \sigma),
+  \label{eq:w11_nerf}
+\end{equation}
+nhận vị trí $\boldsymbol x = (x, y, z)$ và hướng nhìn $\boldsymbol d$, trả về màu $\boldsymbol c$ phát ra theo hướng đó và mật độ thể tích $\sigma$ tại điểm đó. Mật độ chỉ phụ thuộc $\boldsymbol x$, còn màu phụ thuộc cả $\boldsymbol d$ để thể hiện được phản xạ thay đổi theo góc nhìn. Trước khi vào mạng, $\boldsymbol x$ và $\boldsymbol d$ được mã hóa vị trí $\gamma(p) = (\sin 2^0\pi p, \cos 2^0\pi p, \dots, \sin 2^{K-1}\pi p, \cos 2^{K-1}\pi p)$ với $K = 10$ cho $\boldsymbol x$ và $K = 4$ cho $\boldsymbol d$, để mạng học được chi tiết tần số cao~\citep{mildenhall2020nerf}.
+
+\paragraph{Bước 1: Từ góc nhìn tới các tia.} Một góc nhìn được cho bởi tư thế camera, gồm ma trận quay $R$ và tâm camera $\boldsymbol o$, cùng ma trận nội tham số $K_{\mathrm{cam}}$ (tiêu cự, tâm ảnh). Với mỗi điểm ảnh $(u, v)$ của ảnh cần kết xuất, bắn một tia
+\begin{equation}
+  \boldsymbol r(t) = \boldsymbol o + t\,\boldsymbol d, \qquad \boldsymbol d = R\,K_{\mathrm{cam}}^{-1}\,(u, v, 1)^\top, \qquad t \in [t_n, t_f],
+  \label{eq:w11_ray}
+\end{equation}
+với $t_n$, $t_f$ là giới hạn gần và xa của cảnh. Đây chính là phép chiếu phối cảnh của Tuần~8 chạy theo chiều ngược: thay vì chiếu điểm 3D lên mặt phẳng ảnh, ta đi từ điểm ảnh ngược vào không gian.
+
+\paragraph{Bước 2: Lấy mẫu điểm trên tia và truy vấn mạng.} Đoạn $[t_n, t_f]$ được chia đều thành $N_c = 64$ khoảng và lấy ngẫu nhiên một điểm $t_i$ trong mỗi khoảng. Mỗi điểm $\boldsymbol r(t_i)$ cùng hướng $\boldsymbol d$ được đưa qua mạng để lấy $(\boldsymbol c_i, \sigma_i)$.
+
+\paragraph{Bước 3: Kết xuất thể tích.} Màu của điểm ảnh là tổng màu các điểm mẫu, mỗi điểm có trọng số bằng xác suất tia đi tới được điểm đó và dừng ở đó~\citep{mildenhall2020nerf}:
+\begin{equation}
+  \hat C(\boldsymbol r) = \sum_{i=1}^{N} T_i \big(1 - e^{-\sigma_i \delta_i}\big)\, \boldsymbol c_i, \qquad T_i = \exp\Big(-\sum_{j < i} \sigma_j \delta_j\Big), \qquad \delta_i = t_{i+1} - t_i,
+  \label{eq:w11_volrender}
+\end{equation}
+trong đó $1 - e^{-\sigma_i\delta_i}$ là độ đục của đoạn thứ $i$ và $T_i$ là độ truyền qua, tức phần ánh sáng chưa bị các đoạn phía trước chặn. Công thức này là phép trộn alpha từ trước ra sau, cùng dạng với cách trộn nhiều lớp hình chồng nhau trong đồ họa 2D.
+
+\paragraph{Bước 4: Lấy mẫu phân cấp.} Phần lớn tia đi qua khoảng trống, nên lấy mẫu đều là lãng phí. NeRF dùng hai mạng. Mạng ``thô'' tính trên $N_c = 64$ điểm cho các trọng số $w_i = T_i(1 - e^{-\sigma_i\delta_i})$; chuẩn hóa các trọng số này thành một phân phối dọc tia rồi lấy thêm $N_f = 128$ điểm theo phân phối đó, tập trung quanh bề mặt. Mạng ``mịn'' tính lại Phương trình~(\ref{eq:w11_volrender}) trên cả $N_c + N_f$ điểm để ra màu cuối~\citep{mildenhall2020nerf}.
+
+Lặp bốn bước cho mọi điểm ảnh thì được ảnh ở góc nhìn mới. Vì mỗi điểm ảnh cần khoảng 192 lượt truy vấn mạng, kết xuất một ảnh của NeRF gốc mất cỡ hàng chục giây.
+
+\paragraph{Bước học để có $F_\Theta$.} Mạng được học riêng cho mỗi cảnh từ một tập ảnh chụp cảnh đó đã biết tư thế camera (thường ước lượng bằng phần mềm dựng cấu trúc từ chuyển động như COLMAP). Ở mỗi vòng, chọn ngẫu nhiên một lô tia từ các ảnh, kết xuất màu theo Phương trình~(\ref{eq:w11_volrender}) và so với màu thật $C(\boldsymbol r)$:
+\begin{equation}
+  \mathcal L = \sum_{\boldsymbol r} \Big( \big\lVert \hat C_c(\boldsymbol r) - C(\boldsymbol r) \big\rVert_2^2 + \big\lVert \hat C_f(\boldsymbol r) - C(\boldsymbol r) \big\rVert_2^2 \Big),
+\end{equation}
+với $\hat C_c$, $\hat C_f$ là màu do mạng thô và mạng mịn kết xuất~\citep{mildenhall2020nerf}. Vì phép kết xuất khả vi, gradient đi ngược qua tổng ở Phương trình~(\ref{eq:w11_volrender}) về trọng số $\Theta$. Khi học xong, kết xuất ở góc nhìn bất kỳ chỉ là chạy lại bốn bước trên với tư thế camera mới.
+
+% =====================================================================
+\subsection{Câu 3: Phương pháp 3D Gaussian Splatting ở bước học và bước suy diễn}
+\label{subsec:w11_3dgs}
+
+\textit{Câu hỏi: Trình bày phương pháp 3D Gaussian Splatting ở bước học và bước suy diễn.}
+
+\paragraph{Biểu diễn.} 3D Gaussian Splatting (3DGS) biểu diễn cảnh bằng một tập tường minh gồm hàng trăm nghìn đến vài triệu hàm Gaussian 3D, thay cho mạng nơ-ron ẩn của NeRF~\citep{kerbl20233d}. Gaussian thứ $k$ có:
 \begin{itemize}
-    \item Autoencoders (AE) \& Variational Autoencoders (VAE).
-    \item Mạng đối nghịch tạo sinh (Generative Adversarial Networks - GANs): DCGAN, Pix2Pix, CycleGAN, StyleGAN.
-    \item Mô hình khuếch tán (Diffusion Models): DDPM, DDIM, Latent Diffusion, Stable Diffusion.
-    \item Sinh hình ảnh từ câu lệnh văn bản (Text-to-Image Synthesis).
+  \item Tâm $\boldsymbol\mu_k \in \mathbb R^3$ và ma trận hiệp phương sai $\Sigma_k = R_k S_k S_k^\top R_k^\top$, trong đó $S_k$ là ma trận chéo của ba hệ số co giãn và $R_k$ là ma trận quay lưu dưới dạng quaternion. Viết $\Sigma_k$ dưới dạng này bảo đảm nó luôn đối xứng, xác định dương trong lúc tối ưu.
+  \item Độ đục $o_k \in [0, 1]$.
+  \item Màu phụ thuộc hướng nhìn, biểu diễn bằng hệ số hàm điều hòa cầu (bậc 3, tức 16 hệ số cho mỗi kênh màu).
 \end{itemize}
+Mật độ của Gaussian tại điểm $\boldsymbol x$ là $G_k(\boldsymbol x) = \exp\big(-\tfrac12 (\boldsymbol x - \boldsymbol\mu_k)^\top \Sigma_k^{-1} (\boldsymbol x - \boldsymbol\mu_k)\big)$.
 
-\subsection{Câu hỏi \& Bài tập}
-\textit{(Nội dung câu hỏi và bài giải chi tiết sẽ được cập nhật tại đây)}
+\paragraph{Bước suy diễn: kết xuất ở một góc nhìn.} Khi đã có tập Gaussian, kết xuất ảnh ở một tư thế camera đi qua bốn bước, tất cả chạy trên GPU~\citep{kerbl20233d}:
+\begin{enumerate}
+  \item \textbf{Chiếu Gaussian lên mặt phẳng ảnh.} Tâm $\boldsymbol\mu_k$ được chiếu như một điểm bình thường. Hiệp phương sai được chiếu thành ma trận $2 \times 2$
+  \begin{equation}
+    \Sigma'_k = J W \Sigma_k W^\top J^\top,
+    \label{eq:w11_cov2d}
+  \end{equation}
+  với $W$ là phép biến đổi quan sát (từ hệ tọa độ thế giới sang hệ camera) và $J$ là ma trận Jacobi của phép chiếu phối cảnh xấp xỉ tuyến tính tại tâm Gaussian~\citep{zwicker2001ewa}. Mỗi Gaussian 3D vì vậy thành một vết elip 2D trên ảnh. Màu của Gaussian theo hướng nhìn hiện tại được tính từ hệ số điều hòa cầu.
+  \item \textbf{Xén và chia ô.} Ảnh được chia thành các ô $16 \times 16$ điểm ảnh. Gaussian nằm ngoài khối nhìn bị loại; mỗi Gaussian còn lại được gán vào mọi ô mà vết elip của nó phủ lên.
+  \item \textbf{Sắp xếp theo độ sâu.} Toàn bộ cặp (ô, Gaussian) được sắp một lần bằng radix sort trên GPU theo khóa gồm số hiệu ô và độ sâu, nên trong mỗi ô các Gaussian đã xếp từ gần đến xa.
+  \item \textbf{Trộn alpha.} Mỗi ô do một khối luồng GPU xử lý. Với điểm ảnh $\boldsymbol u$, các Gaussian trong ô được trộn từ trước ra sau:
+  \begin{equation}
+    C(\boldsymbol u) = \sum_{k} \boldsymbol c_k\, \alpha_k \prod_{j < k} (1 - \alpha_j), \qquad \alpha_k = o_k \exp\Big(-\tfrac12 (\boldsymbol u - \boldsymbol\mu'_k)^\top {\Sigma'_k}^{-1} (\boldsymbol u - \boldsymbol\mu'_k)\Big),
+    \label{eq:w11_splat}
+  \end{equation}
+  với $\boldsymbol\mu'_k$ là tâm đã chiếu. Một điểm ảnh dừng sớm khi độ truyền qua tích lũy gần bằng 0.
+\end{enumerate}
+Phương trình~(\ref{eq:w11_splat}) có cùng dạng với kết xuất thể tích của NeRF ở Phương trình~(\ref{eq:w11_volrender}), nhưng thay vì lấy mẫu hàng trăm điểm trên mỗi tia và chạy mạng nơ-ron cho từng điểm, 3DGS chỉ chiếu và trộn các Gaussian đã có sẵn. Nhờ đó 3DGS kết xuất được ở độ phân giải 1080p với tốc độ từ 30 khung hình mỗi giây trở lên, trong khi chất lượng ngang các biến thể NeRF tốt nhất~\citep{kerbl20233d}.
+
+\paragraph{Bước học.} Học là tối ưu tập Gaussian cho riêng một cảnh từ một tập ảnh đã biết tư thế camera:
+\begin{enumerate}
+  \item \textbf{Khởi tạo.} Chạy dựng cấu trúc từ chuyển động (COLMAP) trên các ảnh để có tư thế camera và một đám mây điểm thưa; mỗi điểm thành một Gaussian ban đầu~\citep{kerbl20233d, schoenberger2016structure}. Với đồ án 4.4, đám mây điểm 3D cho trước đóng vai trò này.
+  \item \textbf{Tối ưu.} Ở mỗi vòng, chọn một ảnh huấn luyện, kết xuất tập Gaussian ở tư thế camera của ảnh đó theo bốn bước trên, rồi so với ảnh thật:
+  \begin{equation}
+    \mathcal L = (1 - \lambda)\, \mathcal L_1 + \lambda\, \mathcal L_{\mathrm{D\text{-}SSIM}}, \qquad \lambda = 0{,}2.
+  \end{equation}
+  Bộ kết xuất khả vi nên gradient đi ngược về tâm, hệ số co giãn, quaternion, độ đục và hệ số màu của từng Gaussian, được cập nhật bằng Adam~\citep{kerbl20233d}.
+  \item \textbf{Điều chỉnh mật độ thích nghi.} Cứ 100 vòng, Gaussian có gradient vị trí trong không gian ảnh lớn hơn ngưỡng ($0{,}0002$) bị coi là ở vùng tái tạo chưa tốt. Gaussian nhỏ ở vùng thiếu hình được \emph{nhân bản} và dời theo hướng gradient; Gaussian lớn ở vùng quá thô được \emph{tách} thành hai Gaussian nhỏ hơn, hệ số co giãn chia cho $1{,}6$. Gaussian có độ đục quá thấp bị loại, và cứ 3.000 vòng độ đục của mọi Gaussian được đặt lại gần 0 để loại các Gaussian thừa~\citep{kerbl20233d}.
+\end{enumerate}
+Quá trình chạy khoảng 30.000 vòng. Khác với TRELLIS ở Câu~1, cả NeRF và 3DGS đều học riêng cho từng cảnh và không khái quát sang cảnh khác: kết quả học chính là biểu diễn của cảnh đó, và bước suy diễn chỉ là kết xuất biểu diễn ấy ở góc nhìn mới.
+
+\paragraph{So sánh ngắn với NeRF.}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{|l|X|X|}
+\hline
+ & \textbf{NeRF} & \textbf{3D Gaussian Splatting} \\
+\hline
+Biểu diễn & Ẩn: trọng số mạng $F_\Theta$ & Tường minh: tập Gaussian có tâm, hiệp phương sai, độ đục, màu \\
+\hline
+Kết xuất & Bắn tia, lấy mẫu điểm, truy vấn mạng, kết xuất thể tích & Chiếu Gaussian thành elip, sắp xếp theo độ sâu, trộn alpha theo ô \\
+\hline
+Bước học & Tối ưu trọng số mạng bằng sai số màu trên tia & Tối ưu tham số Gaussian bằng L1 và D-SSIM, kèm thêm hoặc bớt Gaussian \\
+\hline
+Tốc độ kết xuất & Chậm, cỡ giây trên mỗi ảnh & Thời gian thực, từ 30 khung hình mỗi giây ở 1080p \\
+\hline
+\end{tabularx}
+\caption{So sánh NeRF và 3D Gaussian Splatting.}
+\end{table}

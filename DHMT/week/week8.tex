@@ -1,7 +1,7 @@
 \section{Tuần 8: Biểu diễn Đối tượng 3D và Phép Chiếu}
 \label{sec:week8}
 
-Các câu hỏi trong tuần này dựa trên Bài giảng số 10 (\emph{Three-Dimensional Object Representations})~\citep{dhmt_lec10} và Bài giảng số 11 (\emph{Projection Transformations})~\citep{dhmt_lec11}. Ký hiệu theo Bài giảng 11: tâm chiếu $C$; mặt phẳng chiếu (view plane) $(R_0, \vec N)$ đi qua điểm $R_0(x_0, y_0, z_0)$ và có vector pháp tuyến $\vec N(n_1, n_2, n_3)$; điểm $P(x, y, z)$ được chiếu thành $P'(x', y', z')$; tọa độ thuần nhất $(x_H, y_H, z_H, H)$ với $x' = x_H/H$, $y' = y_H/H$, $z' = z_H/H$. Mã nguồn các ví dụ và hình vẽ nằm trong tệp \texttt{DHMT/code/d8\_projection.py}.
+Ký hiệu theo Bài giảng 10, 11~\citep{dhmt_lec10, dhmt_lec11}: tâm chiếu $C$; mặt phẳng chiếu (view plane) $(R_0, \vec N)$ đi qua điểm $R_0(x_0, y_0, z_0)$ và có vector pháp tuyến $\vec N(n_1, n_2, n_3)$; điểm $P(x, y, z)$ được chiếu thành $P'(x', y', z')$; tọa độ thuần nhất $(x_H, y_H, z_H, H)$ với $x' = x_H/H$, $y' = y_H/H$, $z' = z_H/H$. Mã nguồn các ví dụ và hình vẽ nằm trong tệp \texttt{DHMT/code/d8\_projection.py}.
 
 % =====================================================================
 \subsection{Tương đương giữa ``một điểm và một vector pháp tuyến'' và ``ba điểm'' khi xác định mặt phẳng}
@@ -235,7 +235,7 @@ PHIGS (Hearn--Baker) & $(0, 0, z_{\text{prp}})$ & $z = z_p$ & $x' = \frac{x(z_{\
 
 \textit{Câu hỏi: Xác định phép chiếu khi một camera đặt tại vị trí bất kỳ nhìn theo một hướng bất kỳ vào một đối tượng 3D. Viết chương trình chiếu đối tượng sao cho người dùng nhìn đúng hướng mình muốn. (Gợi ý: xác định tâm chiếu và mặt phẳng chiếu.)}
 
-\clarify{Câu hỏi ghi ``(CA và TA)''. Nhóm hiểu là hai đại lượng người dùng nhập vào: vị trí đặt camera (\emph{camera}, tâm chiếu) và điểm mà camera nhìn tới (\emph{target}, đích nhìn). Cần xác nhận lại.}
+Đề bài ghi kèm hai ký hiệu CA và TA, lần lượt là vị trí đặt camera (\emph{camera}, đóng vai trò tâm chiếu) và điểm mục tiêu mà camera nhìn tới (\emph{target}). Hai điểm này cho biết người dùng đứng ở đâu và nhìn về phía nào, và được ký hiệu là $E$ và $T$ trong lời giải dưới đây.
 
 \textbf{Đầu vào do người dùng chọn.} Vị trí mắt/camera $E$, điểm nhìn tới $T$ (thường là tâm của đối tượng), vector ``hướng lên'' $\vec{up}$ (thường là $(0, 0, 1)$ hoặc $(0, 1, 0)$, cho biết phía nào là phía trên của màn hình), và khoảng cách $d > 0$ từ mắt tới mặt phẳng chiếu (liên quan tới góc nhìn).
 
