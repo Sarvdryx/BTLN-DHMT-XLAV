@@ -1,8 +1,6 @@
 \section{Tuần 10: Seminar đồ án -- Bản đồ nổi bật, Inpainting, Cơ chế chú ý, EfficientViT, ViViT và Siêu phân giải ảnh}
 \label{sec:week10}
 
-Tuần 10 là buổi seminar các đồ án nhóm \emph{Phân tích ảnh} và \emph{AI tạo sinh trong xử lý ảnh}. Mỗi câu hỏi dưới đây gắn với một đề tài: bản đồ nổi bật (đồ án 1.2), inpainting phục hồi tài liệu (1.4), CBAM và self-attention cho phân loại ảnh (1.7), EfficientViT cho phân đoạn ảnh (1.9), ViViT cho nhận dạng hành động (1.10) và siêu phân giải ảnh (2.1).
-
 % =====================================================================
 \subsection{Khái niệm và công thức tính bản đồ nổi bật (saliency map)}
 \label{subsec:w10_saliency}
@@ -126,7 +124,7 @@ Có hai công trình cùng tên EfficientViT. Đồ án 1.9 dùng EfficientViT c
 \mathbf z_i = \frac{\sum_j \mathrm{ReLU}(\mathbf q_i)^T\mathrm{ReLU}(\mathbf k_j)\,\mathbf v_j^T}{\sum_j \mathrm{ReLU}(\mathbf q_i)^T\mathrm{ReLU}(\mathbf k_j)}
 = \frac{\mathrm{ReLU}(\mathbf q_i)^T\Big(\sum_j \mathrm{ReLU}(\mathbf k_j)\,\mathbf v_j^T\Big)}{\mathrm{ReLU}(\mathbf q_i)^T\Big(\sum_j \mathrm{ReLU}(\mathbf k_j)\Big)}.
 \end{equation}
-Hai tổng trong ngoặc (một ma trận $d \times d$ và một vector $d$) không phụ thuộc $i$, chỉ tính \emph{một lần} cho mọi token. Chi phí giảm từ $O(N^2 d)$ xuống $O(N d^2)$, tức tuyến tính theo số token; không còn ma trận $N \times N$. Với $N = 4096$ và $d = 32$ mỗi đầu, số phép nhân giảm khoảng $N/d = 128$ lần. ReLU cũng rẻ và chạy tốt trên phần cứng hơn softmax (không cần hàm mũ, không cần chuẩn hóa từng hàng).
+Hai tổng trong ngoặc (một ma trận $d \times d$ và một vector $d$) không phụ thuộc $i$, chỉ tính \emph{một lần} cho mọi token. Chi phí giảm từ $O(N^2 d)$ xuống $O(N d^2)$, tức tuyến tính theo số token; không còn ma trận $N \times N$. Với $N = 4096$ và $d = 32$ mỗi đầu, số phép nhân giảm khoảng $N/d = 128$ lần. ReLU cũng rẻ và chạy tốt trên phần cứng hơn softmax (không cần tính hàm mũ).
 
 \textbf{Ý tưởng 2: bù phần yếu bằng tích chập nhỏ (multi-scale).} Chú ý tuyến tính tập trung kém hơn softmax, nhất là với chi tiết cục bộ. EfficientViT dùng tích chập theo chiều sâu (depthwise) kích thước nhỏ để gộp các token lân cận của $\mathbf Q, \mathbf K, \mathbf V$ thành token đa tỉ lệ, và thêm tích chập depthwise vào khối FFN. Tích chập depthwise chi phí $O(N d k^2)$, cũng tuyến tính theo $N$.
 
